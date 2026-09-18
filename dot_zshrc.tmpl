@@ -23,7 +23,7 @@ EDITOR="nvim"
 {{- else }}
 EDITOR="vim"
 {{- end }}
-PATH="$HOME/.local/bin:$PATH"
+PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
 
 [[ -d $ZSH_COMPLETION_CACHE_DIR ]] || command mkdir -p "$ZSH_COMPLETION_CACHE_DIR"
 zstyle ':zim:completion' dumpfile "${ZSH_COMPLETION_CACHE_DIR}/zcompdump"
