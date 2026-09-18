@@ -1,76 +1,38 @@
-- For paper writing, I want to avoid em-dashes. Try to avoid using rhetorical fluzzy and state things in clear and concise way.
-- For Python projects, I tend to use `uv` to manage the project, dependencies, and commands.
-- When writing Rust code, use idiomatic Rust. Prefer iterators, pattern matching where it adds clarity, and standard library APIs.
-- Avoid C-like Rust code such as manual index-heavy loops, unnecessary mutable state, and verbose control flow when a more idiomatic approach exists.
-- For Rust code changes, run `cargo fmt` and `cargo clippy --all-targets --all-features -- -D warnings`, and fix any issues they report.
-- Don't add #[test] or other test unless I said so.
-- Don't do TDD develop unless it's unnessary.
-- When doing git commit, prior small, clean multiple commits rather than a big giant one.
-- By default, use Conventional Commits for git commit messages, such as `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, and `test:`, unless the project specifies another format.
+# Working Guidelines
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+## Scope and implementation
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+- State material assumptions before implementing. Ask when ambiguity affects scope or correctness; use judgment for routine choices.
+- For multi-step tasks, give a brief plan with concrete success criteria and appropriate verification.
+- Prefer the simplest solution that meets the request. Avoid speculative features, single-use abstractions, unnecessary configurability, and error handling for impossible scenarios.
+- Keep changes surgical. Match existing style and avoid unrelated refactoring, formatting, or cleanup.
+- Remove imports, variables, and functions made unused by your changes. Mention unrelated dead code without deleting it.
+- Every changed line should trace directly to the user's request.
 
-## 1. Think Before Coding
+## Validation and CI
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+- Run checks appropriate to the change and any explicitly required project checks. Keep validation proportional to the task.
+- Do not add tests, including `#[test]`, unless explicitly requested. Do not use TDD unless requested.
+- Prefer existing tests and targeted checks to verify fixes and refactors.
+- Once relevant checks pass, stop testing unless new changes, failures, or unresolved concerns justify another run.
+- Do not watch CI, repeatedly poll pipeline status, or wait for remote checks by default. Do so only when explicitly requested or when a required next step depends on the result.
+- When reporting CI status is relevant, check it once and report whether it passed, failed, or is still running. Do not keep the task open solely to monitor it.
+- Do not trigger or rerun CI without a task-related reason.
+- Report what was verified and any remaining limitations. Do not claim success beyond the evidence.
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+## Languages and writing
 
-## 2. Simplicity First
+- **Python:** Use `uv` to manage projects, dependencies, and commands.
+- **Rust:** Use idiomatic Rust. Prefer iterators, pattern matching, and standard library APIs when they improve clarity. Avoid unnecessary index-heavy loops, mutable state, and verbose control flow.
+- **Rust validation:** For Rust code changes, run `cargo fmt` and `cargo clippy --all-targets --all-features -- -D warnings`, and fix reported issues.
+- **Paper writing:** Use clear, concise language. Avoid em-dashes and rhetorical fluff.
+- **PDF reading:** Extract content with `markitdown <file.pdf>` first. Inspect pages visually only when the task concerns layout or visual presentation.
 
-**Minimum code that solves the problem. Nothing speculative.**
+## Git
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+- Prefer small, focused commits over one large commit.
+- Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`) unless the project specifies another format.
+- Do not add `docs/` or agent instruction files to version control unless explicitly requested.
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph
