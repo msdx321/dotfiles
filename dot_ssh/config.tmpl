@@ -4,6 +4,12 @@
 # This won't be added again if you remove it.
 Include ~/.orbstack/ssh/config
 
+Host hpe
+    HostName 192.168.0.3
+    User root
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
 {{ end -}}
 {{- $mpiProxy := "ProxyJump contact-mpi" -}}
 {{- if .isDarwin -}}
