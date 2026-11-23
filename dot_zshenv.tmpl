@@ -1,0 +1,18 @@
+[[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+
+typeset -U path
+path=("$HOME/.local/bin" "$HOME/.bun/bin" "${path[@]}")
+
+{{ if lookPath "nvim" -}}
+export EDITOR="${EDITOR:-nvim}"
+{{ else -}}
+export EDITOR="${EDITOR:-vim}"
+{{- end }}
+
+# Recover the macOS login agent when the parent process omits its socket.
+if [[ ! -S ${SSH_AUTH_SOCK:-} && $OSTYPE == darwin* ]]; then
+  _login_agent_sock=$(/bin/launchctl print "gui/$UID/com.openssh.ssh-agent" 2>/dev/null |
+    /usr/bin/awk '/^[[:space:]]*path = .*\/Listeners$/ { print $3; exit }')
+  [[ -S $_login_agent_sock ]] && export SSH_AUTH_SOCK=$_login_agent_sock
+  unset _login_agent_sock
+fi
