@@ -21,6 +21,10 @@
 	gpgsign = true
 [gpg]
 	format = ssh
+{{- if .isPersonalDevice }}
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
+{{- end }}
 {{- end }}
 [push]
 	autoSetupRemote = true

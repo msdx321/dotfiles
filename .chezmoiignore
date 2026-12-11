@@ -1,12 +1,15 @@
 {{- /* Exclude macOS-only paths on non-Darwin systems. */ -}}
 {{- if not .isDarwin }}
 Library/
+.zprofile
 {{- end }}
 
 {{- /* Exclude desktop-only Linux config when not on a Linux desktop. */ -}}
 {{- if or (not .isLinux) (not .hasDesktop) }}
 .config/alacritty
 .config/electron-flags.conf
+.config/ghostty
+.config/Code
 .config/gtk-3.0
 .config/gtk-4.0
 .config/tabby
@@ -24,10 +27,13 @@ Library/
 .config/nvim
 {{- end }}
 
+.codex/AGENTS.md
+
 {{- /* Keep only a minimal shell/git baseline on non-personal devices. */ -}}
-{{- if not .isPersonalDevice }}
+{{- if and (not .isPersonalDevice) (not .isWindows) }}
 *
 !.gitconfig
+!.gitignore_global
 !.tmux.conf
 !.vimrc
 !.zshrc
@@ -40,9 +46,17 @@ Documents/
 AppData/
 {{- else }}
 *
-/*
 !.gitconfig
+!.gitignore_global
+{{- if .isPersonalDevice }}
 !.ssh
+!.ssh/**
+!.codex
+.codex/*
+!.codex/keybindings.json
 !AppData
+!AppData/**
 !Documents
+!Documents/**
+{{- end }}
 {{- end }}

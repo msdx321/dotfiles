@@ -7,3 +7,5 @@
 .omo/
 AGENTS.md
 CLAUDE.md
+.technical-writing/
+**/.claude/settings.local.json

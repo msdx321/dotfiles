@@ -5,10 +5,13 @@
 Include ~/.orbstack/ssh/config
 
 Host hpe
-    HostName 192.168.0.3
+    HostName hpe.tail880877.ts.net
     User root
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
+
+Host rooter
+    HostName 192.168.50.1
 
 {{ end -}}
 {{- $mpiProxy := "ProxyJump contact-mpi" -}}
@@ -49,6 +52,13 @@ Host pi4-2-mpi
     Port 22
     {{ $mpiProxy }}
 
+Host pi4-1-mpi
+    HostName rts-pi4-1.mpi-sws.org
+    User biteye
+    IdentityFile ~/.ssh/mpi_key
+    Port 22
+    {{ $mpiProxy }}
+
 Host pi5-1-mpi
     HostName rts-pi5-1.mpi-sws.org
     User biteye
@@ -76,3 +86,29 @@ Host malizia-mpi
     IdentityFile ~/.ssh/mpi_key
     Port 22
     {{ $mpiProxy }}
+
+Host sws-2a100-01 sws-2a100-02 sws-2h100-01 sws-2h100-02 sws-2h100-03 sws-2h100-04 sws-2l40-03
+    User biteye
+    IdentityFile ~/.ssh/mpi_key
+    Port 22
+    {{ $mpiProxy }}
+
+Host pi4-2-mpi-direct
+    HostName rts-pi4-2.mpi-sws.org
+    User biteye
+    IdentityFile ~/.ssh/mpi_key
+
+Host pi5-1-mpi-direct
+    HostName rts-pi5-1.mpi-sws.org
+    User biteye
+    IdentityFile ~/.ssh/mpi_key
+
+Host pi5-2-mpi-direct
+    HostName rts-pi5-2.mpi-sws.org
+    User biteye
+    IdentityFile ~/.ssh/mpi_key
+
+Host thor-mpi-direct
+    HostName rts-thor.mpi-sws.org
+    User biteye
+    IdentityFile ~/.ssh/mpi_key
