@@ -1,0 +1,52 @@
+{
+    "chat.defaultModel": "codex/gpt-6.2-astra",
+    "workbench.colorTheme": "Tomorrow Night Eighties",
+    "files.autoSave": "onFocusChange",
+    "editor.fontFamily": "'CaskaydiaCove NF', Consolas, 'Courier New', monospace",
+    "editor.fontSize": 15,
+    "workbench.startupEditor": "newUntitledFile",
+    "window.restoreFullscreen": true,
+    "window.restoreWindows": "none",
+    "[html]": {
+        "editor.defaultFormatter": "vscode.html-language-features"
+    },
+    "security.workspace.trust.untrustedFiles": "open",
+    "terminal.external.linuxExec": "xterm-256color",
+    "terminal.integrated.defaultProfile.linux": "zsh",
+    "extensions.ignoreRecommendations": true,
+{{ if and .isDarwin (eq .chezmoi.hostname "mbk-24-0346") -}}
+{{ include ".chezmoitemplates/vscode-local.age" | decrypt }}{{ end }}    "workbench.editor.empty.hint": "hidden",
+    "git.openRepositoryInParentFolders": "never",
+    "rust-analyzer.restartServerOnConfigChange": true,
+    "security.promptForLocalFileProtocolHandling": false,
+    "github.copilot.enable": {
+        "*": false,
+        "plaintext": false,
+        "markdown": false,
+        "scminput": false
+    },
+    "claudeCodeChat.thinking.intensity": "think",
+    "[javascript]": {
+        "editor.defaultFormatter": "vscode.typescript-language-features"
+    },
+    "workbench.editorAssociations": {
+        "*.pdf": "latex-workshop-pdf-hook"
+    },
+    "editor.wordWrap": "bounded",
+    "python.analysis.typeCheckingMode": "standard",
+    "claudeCode.selectedModel": "default",
+    "editor.accessibilitySupport": "off",
+    "claudeCode.preferredLocation": "sidebar",
+    "claudeCode.allowDangerouslySkipPermissions": true,
+    "explorer.confirmDelete": false,
+    "FSharp.suggestGitignore": false,
+    "makefile.configureOnOpen": true,
+    "chatgpt.followUpQueueMode": "steer",
+    "chat.disableAIFeatures": true,
+    "jupyter.askForKernelRestart": false,
+    "workbench.experimental.modernUI": true,
+    "update.showReleaseNotes": false,
+    "claudeCode.hideOnboarding": true,
+{{ if .isDarwin }}    "python.defaultInterpreterPath": "{{ if eq .chezmoi.arch "arm64" }}/opt/homebrew{{ else }}/usr/local{{ end }}/bin/python3",
+{{ end -}}
+}
