@@ -1,5 +1,7 @@
 [[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
 
+export GOPATH="${GOPATH:-$HOME/Workspace/go-lang}"
+
 typeset -U path
 path=("$HOME/.local/bin" "$HOME/.bun/bin" "${path[@]}")
 
