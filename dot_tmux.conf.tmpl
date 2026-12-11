@@ -66,6 +66,11 @@ set -g message-command-style fg=colour250,bg=colour239
 set -g pane-border-style fg=colour239
 set -g pane-active-border-style fg=colour109
 
+# Popup styles
+set -g popup-style default
+set -g popup-border-style fg=colour109
+set -g popup-border-lines rounded
+
 # ---------------------
 # Window Settings
 # ---------------------
@@ -89,7 +94,6 @@ set -g @plugin 'graemedavidson/tmux-pane-focus'
 set -g @plugin 'idevtier/tmux-cargo'
 set -g @plugin 'jaclu/tmux-power-zoom'
 set -g @plugin 'laktak/extrakto'
-set -g @plugin 'nhdaly/tmux-better-mouse-mode'
 set -g @plugin 'sainnhe/tmux-fzf'
 set -g @plugin 'tmux-plugins/tmux-continuum'
 set -g @plugin 'tmux-plugins/tmux-cowboy'
