@@ -56,6 +56,21 @@ source ${ZIM_HOME}/init.zsh
 # ----------------------------------
 # Command shortcuts and wrappers
 # ----------------------------------
+if [[ $HERDR_ENV == 1 ]]; then
+  # Codex's core environment omits the pane identity and session socket.
+  codex() {
+    local key value
+    local -a pane_config
+    for key in HERDR_ENV HERDR_SOCKET_PATH HERDR_BIN_PATH HERDR_WORKSPACE_ID HERDR_TAB_ID HERDR_PANE_ID; do
+      value=${(P)key}
+      [[ -n $value ]] || continue
+      value=${value//\\/\\\\}
+      pane_config+=(-c "shell_environment_policy.set.$key=\"${value//\"/\\\"}\"")
+    done
+    command codex "${pane_config[@]}" "$@"
+  }
+fi
+
 if (( $+commands[nvim] )); then
   alias vim="nvim"
 fi

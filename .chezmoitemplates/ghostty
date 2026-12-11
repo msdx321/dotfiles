@@ -1,0 +1,51 @@
+font-family = MesloLGS Nerd Font Mono
+font-size = 14
+{{ if .isDarwin -}}
+command = /bin/zsh
+{{ end -}}
+working-directory = home
+
+theme = Tomorrow Night Eighties
+palette = 31=#1697bd
+
+{{ if .isDarwin -}}
+macos-titlebar-style = tabs
+{{ end -}}
+window-title-font-family = MesloLGS Nerd Font Mono
+window-padding-x = 12
+window-padding-y = 8
+window-padding-balance = true
+{{ if .isDarwin -}}
+font-thicken = true
+{{ end -}}
+cursor-style-blink = true
+unfocused-split-opacity = 0.85
+mouse-hide-while-typing = true
+
+copy-on-select = true
+confirm-close-surface = false
+abnormal-command-exit-runtime = 0
+{{ if .isDarwin -}}
+macos-option-as-alt = true
+window-save-state = always
+
+{{ end -}}
+{{ if .isDarwin -}}
+# Tabby-compatible shortcuts where Ghostty has matching actions.
+keybind = global:super+t=toggle_visibility
+keybind = super+n=new_tab
+keybind = super+w=close_tab:this
+keybind = super+shift+w=close_surface
+keybind = super+r=prompt_tab_title
+keybind = super+d=new_split:down
+keybind = super+shift+d=new_split:right
+keybind = super+alt+enter=toggle_split_zoom
+keybind = super+shift+arrow_left=move_tab:-1
+keybind = super+shift+arrow_right=move_tab:1
+{{ end -}}
+keybind = shift+page_up=scroll_to_top
+keybind = shift+page_down=scroll_to_bottom
+keybind = alt+page_up=scroll_page_up
+keybind = alt+page_down=scroll_page_down
+keybind = alt+backspace=text:\x17
+keybind = alt+delete=esc:d

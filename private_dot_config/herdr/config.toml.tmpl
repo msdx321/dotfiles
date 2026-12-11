@@ -1,0 +1,45 @@
+onboarding = false
+
+[theme]
+name = "terminal"
+
+[theme.custom]
+panel_bg = "#2d2d2d"
+sidebar_bg = "#303030"
+active_row_bg = "#393939"
+selection_bg = "#515151"
+text = "#cccccc"
+accent = "#87afaf"
+red = "#f2777a"
+green = "#99cc99"
+yellow = "#ffcc66"
+blue = "#6699cc"
+
+[ui]
+agent_panel_sort = "priority"
+status_indicators = "symbols"
+pane_gaps = false
+pane_outer_borders = false
+pane_scrollbars = false
+hide_tab_bar_when_single_tab = true
+
+{{ if or .isDarwin .hasDesktop -}}
+[ui.toast]
+delivery = "system"
+
+{{ end -}}
+[keys]
+prefix = "ctrl+a"
+
+[[keys.command]]
+key = "prefix+f"
+type = "popup"
+command = "lazygit"
+width = "90%"
+height = "85%"
+
+{{/* Plugin source: https://github.com/persiyanov/herdr-reviewr */ -}}
+[[keys.command]]
+key = "prefix+ctrl+r"
+type = "plugin_action"
+command = "persiyanov.reviewr.toggle"
