@@ -7,11 +7,4 @@ return {
       colorscheme = "base16-tomorrow-night-eighties",
     },
   },
-
-  {
-    "nvim-lualine/lualine.nvim",
-    opts = {
-      theme = "base16",
-    },
-  },
 }
