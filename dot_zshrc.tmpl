@@ -57,17 +57,48 @@ source ${ZIM_HOME}/init.zsh
 # Command shortcuts and wrappers
 # ----------------------------------
 if [[ $HERDR_ENV == 1 ]]; then
-  # Codex's core environment omits the pane identity and session socket.
+  # Only attach known interactive invocations to the shared server.
+  _codex_should_attach() {
+    [[ -t 0 && -t 1 && ! -v CODEX_EXEC_SERVER_URL ]] || return 1
+
+    while (( $# )); do
+      case $1 in
+        --) return 0 ;;
+        agents|resume|fork) ;;
+        --last|--all|--include-non-interactive|--no-alt-screen|--search|--approve-for-me) ;;
+        -m|--model|-C|--cd|-i|--image|-s|--sandbox|-a|--ask-for-approval)
+          (( $# > 1 )) && shift
+          ;;
+        --(model|cd|image|sandbox|ask-for-approval)=*) ;;
+        -*) return 1 ;;
+        *)
+          # A positional argument can also be a prompt or session ID.
+          if [[ $1 == [a-z]* && $1 != *[^a-z0-9-]* ]] && command codex help "$1" >/dev/null 2>&1; then
+            return 1
+          fi
+          ;;
+      esac
+      shift
+    done
+    return 0
+  }
+
   codex() {
+    local -a args
+    if _codex_should_attach "$@"; then
+      command codex app-server daemon start >/dev/null || return
+      args=(--remote unix://)
+    fi
+
+    # Codex's core environment omits the pane identity and session socket.
     local key value
-    local -a pane_config
     for key in HERDR_ENV HERDR_SOCKET_PATH HERDR_BIN_PATH HERDR_WORKSPACE_ID HERDR_TAB_ID HERDR_PANE_ID; do
       value=${(P)key}
       [[ -n $value ]] || continue
       value=${value//\\/\\\\}
-      pane_config+=(-c "shell_environment_policy.set.$key=\"${value//\"/\\\"}\"")
+      args+=(-c "shell_environment_policy.set.$key=\"${value//\"/\\\"}\"")
     done
-    command codex "${pane_config[@]}" "$@"
+    command codex "${args[@]}" "$@"
   }
 fi
 
