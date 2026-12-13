@@ -18,9 +18,13 @@ zmodule ohmyzsh/ohmyzsh --root plugins/brew
 zmodule ohmyzsh/ohmyzsh --root plugins/fancy-ctrl-z
 zmodule ohmyzsh/ohmyzsh --root plugins/fasd
 zmodule ohmyzsh/ohmyzsh --root plugins/fzf
+{{- if not .isDarwin }}
 zmodule ohmyzsh/ohmyzsh --root plugins/gpg-agent
+{{- end }}
 zmodule ohmyzsh/ohmyzsh --root plugins/npm
+{{- if not .isDarwin }}
 zmodule ohmyzsh/ohmyzsh --root plugins/ssh-agent
+{{- end }}
 zmodule ohmyzsh/ohmyzsh --root plugins/sudo
 zmodule ohmyzsh/ohmyzsh --root plugins/tmux
 zmodule ohmyzsh/ohmyzsh --root plugins/history

@@ -4,6 +4,11 @@
 # This won't be added again if you remove it.
 Include ~/.orbstack/ssh/config
 
+Host *
+    IgnoreUnknown UseKeychain
+    UseKeychain yes
+    AddKeysToAgent yes
+
 Host hpe
     HostName hpe.tail880877.ts.net
     User root

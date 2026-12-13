@@ -4,8 +4,12 @@
 bindkey -e
 
 zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
+{{- if .isDarwin }}
+export GPG_TTY=$TTY
+{{- else }}
 zstyle ':omz:plugins:ssh-agent' agent-forwarding 'yes'
 zstyle ':omz:plugins:ssh-agent' quiet 'yes'
+{{- end }}
 zstyle ':zim:zmodule' use 'degit'
 
 # ----------------------------------
