@@ -39,7 +39,7 @@ zmodule davidde/git
 zmodule fdellwing/zsh-bat
 zmodule hlissner/zsh-autopair
 zmodule laggardkernel/zsh-thefuck
-zmodule ntnyq/omz-plugin-pnpm
+zmodule ntnyq/omz-plugin-pnpm --if-command pnpm --source pnpm.plugin.zsh
 {{- if or .hasDesktop .isDarwin }}
 zmodule mattmc3/zsh-safe-rm --use git
 {{- end }}
