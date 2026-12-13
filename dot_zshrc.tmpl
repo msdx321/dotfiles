@@ -20,8 +20,13 @@ FZF_TMUX_OPTS='-p80%'
 ZIM_HOME=~/.zim
 ZSH_CACHE_DIR=~/.cache/zim
 ZSH_COMPLETION_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-ZSH_TMUX_AUTOSTART=true
 ZSH_TMUX_DEFAULT_SESSION_NAME="{{ .chezmoi.os }}"
+{{- if .isDarwin }}
+ZSH_TMUX_AUTOSTART=false
+ZSH_TMUX_FIXTERM=false
+{{- else }}
+ZSH_TMUX_AUTOSTART=true
+{{- end }}
 
 [[ -d $ZSH_COMPLETION_CACHE_DIR ]] || command mkdir -p "$ZSH_COMPLETION_CACHE_DIR"
 zstyle ':zim:completion' dumpfile "${ZSH_COMPLETION_CACHE_DIR}/zcompdump"
@@ -39,6 +44,16 @@ if [[ ! -f $HOME/.tmux/plugins/tpm/tpm ]]; then
     print -P "%F{160} The clone has failed.%f%b"
 fi
 
+{{ if .isDarwin -}}
+# Attach before loading Zim. Embedded terminals need their own shell.
+if [[ -t 0 && -t 1 && -z $TMUX && $HERDR_ENV != 1 && -z $ZSH_EXECUTION_STRING &&
+      -z $INSIDE_EMACS && -z $EMACS && -z $VIM && -z $INTELLIJ_ENVIRONMENT_READER &&
+      -z $ZED_TERM && $ZSH_TMUX_AUTOSTARTED != true ]] && (( $+commands[tmux] )); then
+  export ZSH_TMUX_AUTOSTARTED=true
+  command tmux new-session -A -s "$ZSH_TMUX_DEFAULT_SESSION_NAME" && exit
+fi
+
+{{ end -}}
 # Download zimfw if missing.
 [[ ! -d $ZSH_CACHE_DIR ]] && command mkdir -p "$ZSH_CACHE_DIR"
 if [[ ! -e ${ZIM_HOME}/zimfw.zsh ]]; then

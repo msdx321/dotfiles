@@ -16,9 +16,12 @@ unbind -n MouseDown3Pane
 set -g base-index 1
 set -g pane-base-index 1
 
-# Use the user's shell for new panes and windows so package manager setup stays consistent.
+# An empty default-command starts the user's login shell.
 set -g default-shell "${SHELL}"
-set -g default-command "${SHELL} -l"
+set -g default-command ""
+{{- if .isDarwin }}
+set -s default-terminal "tmux-256color"
+{{- end }}
 
 # Change escape delay
 set -sg escape-time 10
@@ -26,12 +29,14 @@ set -sg escape-time 10
 # Auto renumbering of windows
 set -g renumber-windows on
 
-# Bindings for splitting panes in the current path
+# Create windows and panes in the current directory
+bind c new-window -c "#{pane_current_path}"
 bind % split-window -h -c "#{pane_current_path}"
 bind '"' split-window -v -c "#{pane_current_path}"
+bind r source-file ~/.tmux.conf \; display-message "Config reloaded"
 
 # Enable TrueColor
-set -sa terminal-overrides ',xterm-256color:RGB'
+set -s terminal-overrides[1] 'xterm-256color:RGB'
 
 # Enable OSC-52 clipboard
 set -s set-clipboard on
