@@ -1,18 +1,43 @@
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-  local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-  local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
-  if vim.v.shell_error ~= 0 then
-    vim.api.nvim_echo({
-      { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-      { out, "WarningMsg" },
-      { "\nPress any key to exit..." },
-    }, true, {})
-    vim.fn.getchar()
-    os.exit(1)
+local root = vim.fn.stdpath("data") .. "/lazy/"
+local install = vim.g.dotfiles_install == 1
+
+local function ready()
+  if
+    vim.fn.has("nvim-0.11.2") == 0
+    or not vim.uv.fs_stat(root .. "lazy.nvim/lua/lazy/init.lua")
+    or not vim.uv.fs_stat(root .. "LazyVim/lua/lazyvim/plugins/init.lua")
+  then
+    return false
   end
+  if install then
+    return true
+  end
+
+  -- Avoid loading a partial plugin set after an interrupted installation.
+  local lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json"
+  if vim.fn.filereadable(lockfile) == 0 then
+    return false
+  end
+  local ok, missing = pcall(vim.json.decode, table.concat(vim.fn.readfile(lockfile), "\n"))
+  if not ok or type(missing) ~= "table" or not missing.LazyVim then
+    return false
+  end
+  for name, kind in vim.fs.dir(root) do
+    if kind == "directory" then
+      missing[name] = nil
+    elseif name:match("%.cloning$") then
+      return false
+    end
+  end
+  return next(missing) == nil
 end
-vim.opt.rtp:prepend(lazypath)
+
+if not ready() then
+  vim.opt.number = true
+  return
+end
+
+vim.opt.rtp:prepend(root .. "lazy.nvim")
 
 require("lazy").setup({
   spec = {
@@ -20,6 +45,19 @@ require("lazy").setup({
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
     -- import/override with your plugins
     { import = "plugins" },
+    {
+      "nvim-treesitter/nvim-treesitter",
+      opts = function(_, opts)
+        opts.ensure_installed = {}
+      end,
+    },
+    {
+      "mason-org/mason.nvim",
+      opts = {
+        registry_cache = { refresh = false },
+        ui = { check_outdated_packages_on_open = false },
+      },
+    },
   },
   defaults = {
     -- By default, only LazyVim plugins will be lazy-loaded. Your custom plugins will load during startup.
@@ -30,11 +68,8 @@ require("lazy").setup({
     version = false, -- always use the latest git commit
     -- version = "*", -- try installing the latest stable version for plugins that support semver
   },
-  install = { colorscheme = { "tokyonight", "habamax" } },
-  checker = {
-    enabled = true, -- check for plugin updates periodically
-    notify = false, -- notify on update
-  }, -- automatically check for plugin updates
+  install = { missing = install, colorscheme = { "tokyonight", "habamax" } },
+  checker = { enabled = false },
   performance = {
     rtp = {
       -- disable some rtp plugins

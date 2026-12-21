@@ -1,49 +1,44 @@
-" vim-plug self-install
-if empty(glob('~/.vim/autoload/plug.vim'))
-  silent !curl -fLo ~/.vim/autoload/plug.vim --create-dirs
-    \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
-endif
-
-" plugs install
-call plug#begin('~/.vim/plugged')
-Plug 'chriskempson/vim-tomorrow-theme'
-{{- if eq .chezmoi.os "linux" }}
-Plug 'jasonccox/vim-wayland-clipboard'
-{{- end }}
-Plug 'junegunn/vim-easy-align'
-Plug 'lambdalisue/vim-suda'
-Plug 'scrooloose/nerdtree'
-Plug 'tpope/vim-fugitive'
-Plug 'tpope/vim-sleuth'
-Plug 'vim-airline/vim-airline'
-Plug 'vim-airline/vim-airline-themes'
-Plug 'rhysd/vim-healthcheck'
-call plug#end()
-
-" My Own Config
-colorscheme Tomorrow-Night-Eighties
-let g:airline_powerline_fonts = 1
-let g:airline_theme='tomorrow'
-let g:ycm_global_ycm_extra_conf = "~/.ycm_extra_conf.py"
-let g:ycm_show_diagnostics_ui = 0
-map <C-n> :NERDTreeToggle<CR>
-map <F8> :call ToggleMouse()<CR>
-set clipboard=unnamedplus,unnamed
+set nocompatible
 set encoding=utf-8
 set mouse=a
 set number
 set pastetoggle=<F9>
-set termencoding=utf-8
+if has('clipboard')
+  set clipboard=unnamedplus,unnamed
+endif
 
-" My Own Function
-function! ToggleMouse()
-    " check if mouse is enabled
-    if &mouse == 'a'
-        " disable mouse
-        set mouse=
-    else
-        " enable mouse everywhere
-        set mouse=a
-    endif
-endfunc
+nnoremap <silent> <C-n> :Lexplore<CR>
+nnoremap <silent> <F8> :let &mouse = empty(&mouse) ? 'a' : ''<CR>
+
+" Plain Vim works offline. Keep existing vim-plug installations usable.
+if !filereadable(expand('~/.vim/autoload/plug.vim'))
+  filetype plugin indent on
+  syntax enable
+  finish
+endif
+
+call plug#begin('~/.vim/plugged')
+Plug 'chriskempson/vim-tomorrow-theme'
+{{- if eq .chezmoi.os "linux" }}
+if !empty($WAYLAND_DISPLAY) && executable('wl-copy') && executable('wl-paste')
+  Plug 'jasonccox/vim-wayland-clipboard'
+endif
+{{- end }}
+Plug 'junegunn/vim-easy-align', { 'on': ['EasyAlign', 'LiveEasyAlign'] }
+Plug 'lambdalisue/vim-suda', { 'on': ['SudaRead', 'SudaWrite'] }
+Plug 'scrooloose/nerdtree', { 'on': ['NERDTree', 'NERDTreeToggle', 'NERDTreeFind'] }
+Plug 'tpope/vim-fugitive', { 'on': ['G', 'Git', 'Gdiffsplit', 'Gread', 'Gwrite'] }
+Plug 'tpope/vim-sleuth', { 'on': 'Sleuth' }
+Plug 'vim-airline/vim-airline', { 'on': ['AirlineRefresh', 'AirlineTheme'] }
+Plug 'vim-airline/vim-airline-themes'
+Plug 'rhysd/vim-healthcheck', { 'on': 'CheckHealth' }
+call plug#end()
+
+if filereadable(expand('~/.vim/plugged/nerdtree/plugin/NERD_tree.vim'))
+  nnoremap <silent> <C-n> :NERDTreeToggle<CR>
+endif
+if filereadable(expand('~/.vim/plugged/vim-tomorrow-theme/colors/Tomorrow-Night-Eighties.vim'))
+  colorscheme Tomorrow-Night-Eighties
+endif
+let g:airline_powerline_fonts = 1
+let g:airline_theme = 'tomorrow'
