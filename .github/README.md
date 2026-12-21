@@ -1,0 +1,47 @@
+# dotfiles
+
+用 chezmoi 管理配置。Zsh 和 tmux 的源码按功能拆分，部署时分别合成 `~/.zshrc` 和 `~/.tmux.conf`，启动时无需遍历目录。
+
+## 日常修改
+
+用 `chezmoi cd` 进入仓库，修改下表中的源文件，再运行 `terminal-setup diff` 预览和 `terminal-setup apply` 应用。已有 Zim 时，应用后会离线重建缓存。新开终端即可加载 Zsh 配置，已有 tmux 会话用前缀键加 `r` 重载。
+
+| 修改内容 | 源文件 |
+| --- | --- |
+| 环境变量、登录、交互启动顺序 | `dot_zshenv.tmpl`、`dot_zprofile.tmpl`、`dot_zshrc.tmpl` |
+| 补全、zoxide、命令别名、Herdr | `.chezmoitemplates/zsh/` |
+| Zim 模块和加载顺序 | `dot_zimrc.tmpl` |
+| tmux 基础设置、快捷键和会话恢复 | `dot_tmux.conf.tmpl` |
+| tmux 剪贴板、状态栏 | `.chezmoitemplates/tmux/` |
+| Git、SSH 签名、Vim、Neovim | `dot_gitconfig.tmpl`、`private_dot_local/bin/executable_git-ssh-sign.tmpl`、`dot_vimrc.tmpl`、`private_dot_config/nvim/` |
+| 平台判断和文件范围 | `.chezmoi.toml.tmpl`、`.chezmoiignore` |
+| 系统包、Zim 和 tmux 插件版本 | `.chezmoidata/packages.yaml`、`.chezmoidata/plugins.yaml` |
+| 部署命令和终端文件清单 | `private_dot_local/bin/executable_terminal-setup.tmpl`、`.chezmoitemplates/setup/` |
+
+`terminal-setup` 只处理 [deploy.sh](../.chezmoitemplates/setup/deploy.sh) 列出的终端、编辑器和 Git 文件，跳过 SSH 路由和密钥、Codex、VS Code 及加密文件。要同步整套配置，先用 `chezmoi diff` 检查，再运行 `chezmoi apply`。部分个人配置需要 age 密钥。
+
+## 首次部署
+
+macOS 和 Linux 先准备 Git 和 chezmoi。已有仓库可跳过第一行。
+
+```sh
+chezmoi init msdx321
+chezmoi apply --parent-dirs ~/.local/bin/terminal-setup
+setup="$HOME/.local/bin/terminal-setup"
+```
+
+仅个人 macOS 和 Arch 设备可选用 `"$setup" packages` 安装系统包，包含 Neovim 和 lazygit。macOS 需要 Homebrew。其他 Linux 和非个人设备自行准备所需工具。Windows 直接使用 chezmoi，不部署此脚本。
+
+先准备工具，再应用配置。chezmoi 会根据当前 PATH 决定编辑器和部分应用的配置。
+
+```sh
+"$setup" diff
+"$setup" apply
+"$setup" install
+```
+
+- `install` 需要 Zsh、Git 和 curl，按需下载 Zim 和 tmux 插件。新增 Zim 模块后再运行一次。
+- `build` 只离线重建 Zim 和工具缓存。升级 fzf、zoxide 或 Starship 后可单独运行。
+- `editor` 仅用于已装 Neovim 的个人设备。先检查 `lazy-lock.json`，插件版本一致时直接返回。
+
+设备身份和桌面标志在初始化时写入本机配置。需要调整时，用 `chezmoi edit-config` 修改 `[data]` 下的 `isPersonalDevice` 或 `hasDesktop`，然后重新部署 `terminal-setup` 并预览差异。
