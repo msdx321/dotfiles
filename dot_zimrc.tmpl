@@ -1,53 +1,25 @@
-# Completion
-zmodule zsh-users/zsh-completions --fpath src
-{{- if stat (joinPath .chezmoi.homeDir ".local/share/zsh/generated_man_completions") }}
-zmodule {{ .chezmoi.homeDir }}/.local/share/zsh --fpath generated_man_completions
-{{- end }}
-zmodule completion
-
-# Oh My Zsh core libraries
+# terminal-setup builds this manifest outside the interactive startup path.
+zmodule zsh-users/zsh-completions --fpath src --cmd '_terminal_compinit'
 zmodule ohmyzsh/ohmyzsh --root lib --source directories.zsh
 zmodule ohmyzsh/ohmyzsh --root lib --source history.zsh
-
-# Oh My Zsh libraries and plugins
 zmodule ohmyzsh/ohmyzsh --root lib --source git.zsh
-zmodule ohmyzsh/ohmyzsh --root lib --source compfix.zsh
-{{- if .isDarwin }}
-zmodule ohmyzsh/ohmyzsh --root plugins/brew
-{{- end }}
 zmodule ohmyzsh/ohmyzsh --root plugins/fancy-ctrl-z
-zmodule ohmyzsh/ohmyzsh --root plugins/fasd
-zmodule ohmyzsh/ohmyzsh --root plugins/fzf
-{{- if not .isDarwin }}
-zmodule ohmyzsh/ohmyzsh --root plugins/gpg-agent
-{{- end }}
-zmodule ohmyzsh/ohmyzsh --root plugins/npm
-{{- if not .isDarwin }}
-zmodule ohmyzsh/ohmyzsh --root plugins/ssh-agent
-{{- end }}
+zmodule ohmyzsh/ohmyzsh --root plugins/npm --if-command npm
 zmodule ohmyzsh/ohmyzsh --root plugins/sudo
-zmodule ohmyzsh/ohmyzsh --root plugins/tmux
 zmodule ohmyzsh/ohmyzsh --root plugins/history
 
-# Navigation, completion, and shell UX
-zmodule Aloxaf/fzf-tab
-zmodule MichaelAquilina/zsh-you-should-use
-zmodule MohamedElashri/eza-zsh
-zmodule aubreypwd/zsh-plugin-reload
-zmodule chrissicool/zsh-256color
+zmodule Aloxaf/fzf-tab --if '[[ -t 0 && -t 1 ]] && (( $+commands[fzf] ))' \
+  --cmd 'if [[ $_terminal_cache/fzf.zsh -nt $commands[fzf] ]]; then source "$_terminal_cache/fzf.zsh"; else eval "$(fzf --zsh)"; fi' \
+  --source fzf-tab.zsh
+zmodule MohamedElashri/eza-zsh --if-command eza
 zmodule davidde/git
-zmodule fdellwing/zsh-bat
 zmodule hlissner/zsh-autopair
-zmodule laggardkernel/zsh-thefuck
 zmodule ntnyq/omz-plugin-pnpm --if-command pnpm --source pnpm.plugin.zsh
 {{- if or .hasDesktop .isDarwin }}
 zmodule mattmc3/zsh-safe-rm --use git
 {{- end }}
 zmodule momo-lab/zsh-replace-multiple-dots --source replace-multiple-dots.plugin.zsh
-zmodule msdx321/fzf-glue
+zmodule msdx321/fzf-glue --if '[[ -t 0 && -t 1 ]] && (( $+commands[fzf] ))'
 zmodule msdx321/zsh-history-on-success
-zmodule wookayin/fzf-fasd
-
-# Interactive assistance
 zmodule zsh-users/zsh-autosuggestions
 zmodule zsh-users/zsh-syntax-highlighting

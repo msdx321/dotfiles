@@ -1,8 +1,12 @@
 {{ $brew := or (lookPath "brew") (ternary "/opt/homebrew/bin/brew" "/usr/local/bin/brew" (eq .chezmoi.arch "arm64")) -}}
 if [[ -x {{ $brew | quote }} ]]; then
-  eval "$({{ $brew | quote }} shellenv)"
+  _brew_init="${XDG_CACHE_HOME:-$HOME/.cache}/terminal/brew.zsh"
+  if [[ $_brew_init -nt {{ $brew | quote }} ]]; then
+    source "$_brew_init"
+  else
+    eval "$({{ $brew | quote }} shellenv zsh)"
+  fi
+  unset _brew_init
 fi
 
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+[[ ! -r ~/.orbstack/shell/init.zsh ]] || source ~/.orbstack/shell/init.zsh

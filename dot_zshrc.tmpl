@@ -1,76 +1,99 @@
-# ----------------------------------
-# Shell behavior and styles
-# ----------------------------------
+# Embedded terminals and command runners need their own shell.
+if [[ -t 0 && -t 1 && -z $TMUX && -z $ZSH_EXECUTION_STRING &&
+      $HERDR_ENV != 1 && -z $INSIDE_EMACS && -z $EMACS && -z $VIM &&
+      -z $INTELLIJ_ENVIRONMENT_READER && -z $ZED_TERM && $TERM_PROGRAM != vscode &&
+      -z $VSCODE_INJECTION && $ZSH_TMUX_AUTOSTARTED != true ]] && (( $+commands[tmux] )); then
+  ZSH_TMUX_AUTOSTARTED=true command tmux new-session -A -s "{{ .chezmoi.os }}" && exit
+fi
+
 bindkey -e
+typeset -U fpath
+[[ -n $TTY ]] && export GPG_TTY=$TTY
+ZIM_HOME=$HOME/.zim
+ZSH_CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/zim
+_terminal_cache=${XDG_CACHE_HOME:-$HOME/.cache}/terminal
+zstyle ':zim' disable-version-check yes
+zstyle ':zim:zmodule' use degit
 
-zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
-{{- if .isDarwin }}
-export GPG_TTY=$TTY
-{{- else }}
-zstyle ':omz:plugins:ssh-agent' agent-forwarding 'yes'
-zstyle ':omz:plugins:ssh-agent' quiet 'yes'
-{{- end }}
-zstyle ':zim:zmodule' use 'degit'
+# Run after Zim has added its completion directory, before registering widgets.
+_terminal_compinit() {
+  setopt localoptions extendedglob
+  local dump="$_terminal_cache/zcompdump-$HOST-$ZSH_VERSION"
+  autoload -Uz compinit
+  if [[ ! -d $_terminal_cache ]]; then
+    compinit -i -D
+  elif [[ -n $dump(#qN.m-1) && $dump -nt $ZIM_HOME/init.zsh &&
+          -r $dump.path && "$(<"$dump.path")" == "$FPATH" ]]; then
+    compinit -C -d "$dump"
+  else
+    # Refresh the audit daily and after changes to the plugin list or fpath.
+    compinit -i -d "$dump.$$" || return
+    if [[ -s $dump.$$ ]]; then
+      command mv -f "$dump.$$" "$dump"
+      _comp_dumpfile=$dump
+      # Concurrent panes must not write the same bytecode file.
+      zcompile -R "$dump.$$.zwc" "$dump" && command mv -f "$dump.$$.zwc" "$dump.zwc"
+      print -r -- "$FPATH" >| "$dump.path"
+    fi
+  fi
 
-# ----------------------------------
-# Environment
-# ----------------------------------
+  zstyle ':completion:*' use-cache on
+  zstyle ':completion:*' cache-path "$_terminal_cache/completions"
+  zstyle ':completion:*' matcher-list 'm:{[:lower:]}={[:upper:]}' '+r:|[._-]=* r:|=*' '+l:|=*'
+  zstyle ':completion:*' group-name ''
+  zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+  zstyle ':completion:*' menu no
+  zstyle ':completion:*' insert-tab false
+}
+
+setopt always_to_end complete_in_word no_case_glob no_list_beep
 FZF_TMUX=1
 FZF_TMUX_OPTS='-p80%'
-ZIM_HOME=~/.zim
-ZSH_CACHE_DIR=~/.cache/zim
-ZSH_COMPLETION_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-ZSH_TMUX_DEFAULT_SESSION_NAME="{{ .chezmoi.os }}"
-{{- if .isDarwin }}
-ZSH_TMUX_AUTOSTART=false
-ZSH_TMUX_FIXTERM=false
-{{- else }}
-ZSH_TMUX_AUTOSTART=true
-{{- end }}
-
-[[ -d $ZSH_COMPLETION_CACHE_DIR ]] || command mkdir -p "$ZSH_COMPLETION_CACHE_DIR"
-zstyle ':zim:completion' dumpfile "${ZSH_COMPLETION_CACHE_DIR}/zcompdump"
-zstyle ':completion::complete:*' cache-path "${ZSH_COMPLETION_CACHE_DIR}/zcompcache"
-
-# ----------------------------------
-# Tool bootstrap
-# ----------------------------------
-# Install TPM if missing.
-if [[ ! -f $HOME/.tmux/plugins/tpm/tpm ]]; then
-  print -P "%F{33} %F{220}Installing TPM"
-  command mkdir -p "$HOME/.tmux/plugins" && command chmod g-rwX "$HOME/.tmux/plugins"
-  command git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm" && \
-    print -P "%F{33} %F{34}Installation successful.%f%b" || \
-    print -P "%F{160} The clone has failed.%f%b"
+zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
+if (( $+commands[fd] )); then
+  export FZF_DEFAULT_COMMAND="${FZF_DEFAULT_COMMAND:-fd --type f --hidden --exclude .git}"
 fi
 
-{{ if .isDarwin -}}
-# Attach before loading Zim. Embedded terminals need their own shell.
-if [[ -t 0 && -t 1 && -z $TMUX && $HERDR_ENV != 1 && -z $ZSH_EXECUTION_STRING &&
-      -z $INSIDE_EMACS && -z $EMACS && -z $VIM && -z $INTELLIJ_ENVIRONMENT_READER &&
-      -z $ZED_TERM && $ZSH_TMUX_AUTOSTARTED != true ]] && (( $+commands[tmux] )); then
-  export ZSH_TMUX_AUTOSTARTED=true
-  command tmux new-session -A -s "$ZSH_TMUX_DEFAULT_SESSION_NAME" && exit
+# Avoid three bindkey | cut pipelines for the Emacs keymap.
+AUTOPAIR_SPC_WIDGET=self-insert
+AUTOPAIR_BKSPC_WIDGET=backward-delete-char
+AUTOPAIR_DELWORD_WIDGET=backward-kill-word
+
+if [[ -r $ZIM_HOME/init.zsh && ! $HOME/.zimrc -nt $ZIM_HOME/init.zsh ]]; then
+  source "$ZIM_HOME/init.zsh"
+else
+  _terminal_compinit
+  print -u2 'Zsh modules not prepared. Run ~/.local/bin/terminal-setup install.'
+fi
+unfunction _terminal_compinit
+
+if (( $+commands[zoxide] )); then
+  if [[ $_terminal_cache/zoxide.zsh -nt $commands[zoxide] ]]; then
+    source "$_terminal_cache/zoxide.zsh"
+  else
+    eval "$(zoxide init zsh --hook pwd)"
+  fi
+  alias j=zi zz=zi
 fi
 
-{{ end -}}
-# Download zimfw if missing.
-[[ ! -d $ZSH_CACHE_DIR ]] && command mkdir -p "$ZSH_CACHE_DIR"
-if [[ ! -e ${ZIM_HOME}/zimfw.zsh ]]; then
-  curl -fsSL --create-dirs -o ${ZIM_HOME}/zimfw.zsh \
-      https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh
+if (( $+commands[bat] )); then
+  alias rcat='command cat' cat=bat
+  export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+  export MANROFFOPT=-c
 fi
 
-# ----------------------------------
-# Plugin manager initialization
-# ----------------------------------
-# Install missing modules and update ${ZIM_HOME}/init.zsh if missing or outdated.
-if [[ ! ${ZIM_HOME}/init.zsh -nt ${ZIM_CONFIG_FILE:-${ZDOTDIR:-${HOME}}/.zimrc} ]]; then
-  source ${ZIM_HOME}/zimfw.zsh init -q
+# Query the old file index without recording every command.
+if (( $+commands[fasd] )); then
+  alias a='fasd -a' f='fasd -f' s='fasd -si' sf='fasd -sif' sd='fasd -sid'
+  alias v='fasd -f -e "$EDITOR"'
+  alias o='fasd -a -e {{ if .isDarwin }}open{{ else }}xdg-open{{ end }}'
 fi
 
-# Initialize modules.
-source ${ZIM_HOME}/init.zsh
+agent-refresh() {
+  local sock
+  sock=$("$HOME/.local/bin/git-ssh-sign" --print-socket) || return
+  export SSH_AUTH_SOCK=$sock
+}
 
 # ----------------------------------
 # Command shortcuts and wrappers
@@ -147,15 +170,11 @@ compress_dir() {
 
 {{ end -}}
 
-# ----------------------------------
-# Prompt configuration
-# ----------------------------------
-if (( $+commands[starship] )); then
-  STARSHIP_INIT="${XDG_CACHE_HOME:-$HOME/.cache}/starship/init.zsh"
-  if [[ ! $STARSHIP_INIT -nt $commands[starship] || ! $STARSHIP_INIT.zwc -nt $STARSHIP_INIT ]]; then
-    command mkdir -p "${STARSHIP_INIT:h}"
-    starship init zsh >| "$STARSHIP_INIT"
-    zcompile "$STARSHIP_INIT"
+if [[ -t 0 && -t 1 && $TERM != dumb ]] && (( $+commands[starship] )); then
+  if [[ $_terminal_cache/starship.zsh -nt $commands[starship] ]]; then
+    source "$_terminal_cache/starship.zsh"
+  else
+    eval "$(starship init zsh)"
   fi
-  source "$STARSHIP_INIT"
 fi
+unset _terminal_cache
