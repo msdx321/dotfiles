@@ -45,6 +45,7 @@ AppData/
 {{- if not .isDarwin }}
 Library/
 .zprofile
+.config/rex
 {{- end }}
 {{- if not (and .isLinux .hasDesktop) }}
 .config/alacritty
