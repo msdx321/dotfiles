@@ -1,0 +1,92 @@
+#!/bin/zsh -f
+# Run explicitly after provisioning or changing .zimrc. "build" stays offline.
+set -e
+umask 077
+ZIM_HOME=$HOME/.zim
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/terminal
+zstyle ':zim' disable-version-check yes
+zstyle ':zim:zmodule' use degit
+
+install_plugin() {
+  local repo=$1 commit=$2 dir=$HOME/.tmux/plugins/$1
+  if [[ ! -e $dir ]]; then
+    git clone --quiet --no-checkout "https://github.com/tmux-plugins/$repo.git" "$dir"
+    git -C "$dir" checkout --quiet --detach "$commit"
+  elif [[ $(git -C "$dir" rev-parse HEAD) != $commit ]]; then
+    print -u2 "Keeping existing $repo checkout (expected $commit)"
+  fi
+}
+
+case ${1:-build} in
+  packages)
+{{- if .isDarwin }}
+    brew bundle install --no-upgrade --file=- <<'EOF'
+{{- range .packages.darwin.brews }}
+brew {{ . | quote }}
+{{- end }}
+{{- range .packages.darwin.casks }}
+cask {{ . | quote }}
+{{- end }}
+EOF
+{{- else if .isArch }}
+    sudo pacman -S --needed{{ range .packages.arch.pacman }} {{ . | quote }}{{ end }}
+{{- else }}
+    print -u2 'Install zsh, git, curl, tmux, fzf, fd, starship, zoxide and neovim with the system package manager.'
+{{- end }}
+    exit 0 ;;
+  editor)
+    # Bootstrap both managers at the locked revisions before resolving extras.
+    nvim -u NONE -i NONE --headless -l - <<'LUA'
+local lock = vim.json.decode(table.concat(vim.fn.readfile(vim.fn.stdpath("config") .. "/lazy-lock.json"), "\n"))
+for _, repo in ipairs({ "folke/lazy.nvim", "LazyVim/LazyVim" }) do
+  local name = vim.fn.fnamemodify(repo, ":t")
+  local dir = vim.fn.stdpath("data") .. "/lazy/" .. name
+  if not vim.uv.fs_stat(dir) then
+    local rev = assert(lock[name].commit)
+    vim.fn.system({ "git", "clone", "--filter=blob:none", "--no-checkout", "https://github.com/" .. repo .. ".git", dir })
+    assert(vim.v.shell_error == 0, "cannot clone " .. repo)
+    vim.fn.system({ "git", "-C", dir, "checkout", "--detach", rev })
+    assert(vim.v.shell_error == 0, "cannot check out " .. rev)
+  end
+end
+LUA
+    exec nvim --headless --cmd 'let g:dotfiles_install = 1' '+Lazy! restore' +qa ;;
+  install)
+    install_plugin tmux-resurrect cff343cf9e81983d3da0c8562b01616f12e8d548
+    install_plugin tmux-continuum 0698e8f4b17d6454c71bf5212895ec055c578da0
+    if [[ ! -s $ZIM_HOME/zimfw.zsh ]]; then
+      mkdir -p "$ZIM_HOME"
+      curl -fsSL https://github.com/zimfw/zimfw/releases/download/v1.21.1/zimfw.zsh -o "$ZIM_HOME/zimfw.zsh.$$"
+      mv "$ZIM_HOME/zimfw.zsh.$$" "$ZIM_HOME/zimfw.zsh"
+    fi ;;
+  build) ;;
+  *) print -u2 'Usage: terminal-setup [packages|install|build|editor]'; exit 2 ;;
+esac
+
+if [[ ! -s $ZIM_HOME/zimfw.zsh ]]; then
+  print -u2 'Run terminal-setup install first.'
+  exit 1
+fi
+source "$ZIM_HOME/zimfw.zsh" "${1:-build}" -q || exit 1
+
+# Prepare and validate each generated script before replacing its live copy.
+mkdir -p "$cache"
+work=$(mktemp -d "$cache/build.XXXXXXXX")
+trap 'command rm -rf -- "$work"' EXIT
+cd "$work"
+{{ if .isDarwin -}}
+if (( $+commands[brew] )); then
+  PATH=/usr/bin:/bin "$commands[brew]" shellenv zsh > brew.zsh
+fi
+{{ end -}}
+if (( $+commands[fzf] )); then fzf --zsh > fzf.zsh; fi
+if (( $+commands[zoxide] )); then zoxide init zsh --hook pwd > zoxide.zsh; fi
+if (( $+commands[starship] )); then starship init zsh > starship.zsh; fi
+for file in *.zsh(N); do
+  [[ -s $file ]] || exit 1
+  /bin/zsh -fn "$file"
+  zcompile -R "$file"
+done
+for file in *.zsh(N); do
+  mv "$file" "$file.zwc" "$cache/"
+done
