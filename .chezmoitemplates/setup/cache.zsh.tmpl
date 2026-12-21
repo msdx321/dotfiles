@@ -1,0 +1,22 @@
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/terminal
+# Prepare and validate each generated script before replacing its live copy.
+mkdir -p "$cache"
+work=$(mktemp -d "$cache/build.XXXXXXXX")
+trap 'command rm -rf -- "$work"' EXIT
+cd "$work"
+{{ if .isDarwin -}}
+if (( $+commands[brew] )); then
+  PATH=/usr/bin:/bin "$commands[brew]" shellenv zsh > brew.zsh
+fi
+{{ end -}}
+if (( $+commands[fzf] )); then fzf --zsh > fzf.zsh; fi
+if (( $+commands[zoxide] )); then zoxide init zsh --hook pwd > zoxide.zsh; fi
+if (( $+commands[starship] )); then starship init zsh > starship.zsh; fi
+for file in *.zsh(N); do
+  [[ -s $file ]] || exit 1
+  /bin/zsh -fn "$file"
+  zcompile -R "$file"
+done
+for file in *.zsh(N); do
+  mv "$file" "$file.zwc" "$cache/"
+done

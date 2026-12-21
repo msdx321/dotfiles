@@ -1,0 +1,49 @@
+set -e
+umask 077
+ZIM_HOME=$HOME/.zim
+zstyle ':zim' disable-version-check yes
+zstyle ':zim:zmodule' use degit
+
+# Zim would otherwise write its own sample manifest.
+if [[ ! -s ${ZIM_CONFIG_FILE:-${ZDOTDIR:-$HOME}/.zimrc} ]]; then
+  print -u2 'Missing Zim manifest. Run terminal-setup apply first.'
+  exit 1
+fi
+
+if [[ $1 == install ]]; then
+  mkdir -p "$HOME/.tmux/plugins" "$ZIM_HOME"
+  stage=$(mktemp -d "$HOME/.tmux/plugins/.install.XXXXXXXX")
+  trap 'command rm -rf -- "$stage"' EXIT
+
+  # Only expose complete checkouts to a running tmux server.
+  plugins=(
+{{- range $repo, $commit := .plugins.tmux }}
+    {{ $repo }} {{ $commit }}
+{{- end }}
+  )
+  for repo commit in $plugins; do
+    dir=$HOME/.tmux/plugins/$repo
+    if [[ ! -e $dir ]]; then
+      git clone --quiet --no-checkout "https://github.com/tmux-plugins/$repo.git" "$stage/$repo"
+      git -C "$stage/$repo" checkout --quiet --detach "$commit"
+      mv "$stage/$repo" "$dir"
+    elif [[ $(git -C "$dir" rev-parse HEAD) != $commit ]]; then
+      print -u2 "Keeping existing $repo checkout (expected $commit)"
+    fi
+  done
+
+  if [[ ! -s $ZIM_HOME/zimfw.zsh ]]; then
+    curl -fsSL https://github.com/zimfw/zimfw/releases/download/v{{ .plugins.zimfw }}/zimfw.zsh -o "$stage/zimfw.zsh"
+    [[ -s $stage/zimfw.zsh ]] || exit 1
+    /bin/zsh -fn "$stage/zimfw.zsh"
+    mv "$stage/zimfw.zsh" "$ZIM_HOME/zimfw.zsh"
+  fi
+  rmdir "$stage"
+  trap - EXIT
+fi
+
+if [[ ! -s $ZIM_HOME/zimfw.zsh ]]; then
+  print -u2 'Run terminal-setup install first.'
+  exit 1
+fi
+source "$ZIM_HOME/zimfw.zsh" "$1" -q || exit 1

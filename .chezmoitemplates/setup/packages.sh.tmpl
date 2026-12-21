@@ -1,0 +1,18 @@
+install_packages() {
+{{- if not .isPersonalDevice }}
+  echo 'Skipping system packages on non-personal devices.' >&2
+{{- else if .isDarwin }}
+  brew bundle install --no-upgrade --file=- <<'BREWFILE'
+{{- range concat .packages.common .packages.darwin.brews | sortAlpha }}
+brew {{ . | quote }}
+{{- end }}
+{{- range .packages.darwin.casks }}
+cask {{ . | quote }}
+{{- end }}
+BREWFILE
+{{- else if .isArch }}
+  sudo pacman -S --needed{{ range concat .packages.common .packages.arch.pacman | sortAlpha }} {{ . | quote }}{{ end }}
+{{- else }}
+  echo 'No system package list for this platform.' >&2
+{{- end }}
+}

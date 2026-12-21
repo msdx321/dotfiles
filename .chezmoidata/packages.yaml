@@ -1,48 +1,36 @@
 packages:
+  common:
+    - bat
+    - eza
+    - fd
+    - fzf
+    - git
+    - lua
+    - luarocks
+    - ripgrep
+    - ruff
+    - starship
+    - tldr
+    - tmux
+    - uv
+    - zoxide
+    - zsh
+
+  # Keep Neovim and lazygit explicit for each supported package manager.
   darwin:
     brews:
-    - 'bat'
-    - 'eza'
-    - 'fd'
-    - 'fzf'
-    - 'git'
-    - 'lazygit'
-    - 'lua'
-    - 'luarocks'
-    - 'neovim'
-    - 'node'
-    - 'rage'
-    - 'ripgrep'
-    - 'ruff'
-    - 'starship'
-    - 'tldr'
-    - 'tmux'
-    - 'uv'
-    - 'zoxide'
-    - 'zsh'
+      - lazygit
+      - neovim
+      - node
+      - rage
     casks:
-    - 'ghostty'
+      - ghostty
+
   arch:
     pacman:
-    - 'bat'
-    - 'curl'
-    - 'eza'
-    - 'fd'
-    - 'fzf'
-    - 'git'
-    - 'lazygit'
-    - 'lua'
-    - 'luarocks'
-    - 'neovim'
-    - 'nodejs'
-    - 'openssh'
-    - 'rage-encryption'
-    - 'ripgrep'
-    - 'ruff'
-    - 'starship'
-    - 'tldr'
-    - 'tmux'
-    - 'uv'
-    - 'zoxide'
-    - 'zsh'
-
+      - curl
+      - lazygit
+      - neovim
+      - nodejs
+      - openssh
+      - rage-encryption
