@@ -1,0 +1,48 @@
+if (( $+commands[bat] )); then
+  alias rcat='command cat' cat=bat
+  export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+  export MANROFFOPT=-c
+fi
+
+# Query the old file index without recording every command.
+if (( $+commands[fasd] )); then
+  alias a='fasd -a' f='fasd -f' s='fasd -si' sf='fasd -sif' sd='fasd -sid'
+  alias v='fasd -f -e "$EDITOR"'
+  alias o='fasd -a -e {{ if .isDarwin }}open{{ else }}xdg-open{{ end }}'
+fi
+
+agent-refresh() {
+  local sock
+  sock=$("$HOME/.local/bin/git-ssh-sign" --print-socket) || return
+  export SSH_AUTH_SOCK=$sock
+}
+
+# ----------------------------------
+# Command shortcuts and wrappers
+# ----------------------------------
+{{ template "zsh/herdr.zsh" . }}
+if (( $+commands[nvim] )); then
+  alias vim="nvim"
+fi
+
+if (( $+commands[helix] )); then
+  alias hx="helix"
+fi
+
+if (( $+commands[lazygit] )); then
+  git() {
+    if [[ $# -eq 0 ]]; then
+      lazygit
+    else
+      command git "$@"
+    fi
+  }
+fi
+
+{{ if eq .chezmoi.os "darwin" -}}
+compress_dir() {
+    local dir="${1:-eval-results}"
+    find "$dir" -type f -print0 | xargs -0 -n 1 -P 8 sudo afsctool -c
+}
+
+{{ end -}}

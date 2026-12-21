@@ -1,0 +1,27 @@
+# OSC 52 reaches the attached terminal over SSH. Local sessions can also
+# use a platform clipboard. tmux keeps its own buffer in either case.
+set -s set-clipboard on
+{{- if .isDarwin }}
+set -s copy-command 'if [ -z "$SSH_CONNECTION" ]; then pbcopy; fi'
+{{- else }}
+set -s copy-command 'if [ -z "$SSH_CONNECTION" ]; then
+    if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null; then wl-copy
+    elif command -v pbcopy >/dev/null; then pbcopy
+    elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null; then xclip -selection clipboard
+    elif [ -n "$DISPLAY" ] && command -v xsel >/dev/null; then xsel --clipboard --input
+    fi
+fi'
+{{- end }}
+bind -T copy-mode-vi y send -X copy-pipe-and-cancel
+bind -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel
+bind -T copy-mode-vi Y if -F '#{selection_present}' {
+    send -X copy-selection-and-cancel -C
+    paste-buffer -p
+}
+bind -T copy-mode-vi M-y if -F '#{selection_present}' {
+    send -X copy-pipe-and-cancel
+    paste-buffer -p
+}
+bind -T copy-mode-vi ! send -FX copy-pipe-and-cancel -CP 'tr -d "\n" | tmux load-buffer -w - && tmux save-buffer - | #{copy-command}'
+bind y copy-mode \; send -X copy-pipe-line-and-cancel
+bind Y run-shell 'tmux set-buffer -w #{q:pane_current_path} && printf %s #{q:pane_current_path} | #{copy-command}'

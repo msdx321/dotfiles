@@ -43,34 +43,7 @@ bind R source-file ~/.tmux.conf \; display-message "Config reloaded"
 # Enable TrueColor
 set -s terminal-overrides[1] 'xterm-256color:RGB'
 
-# OSC 52 reaches the attached terminal over SSH. Local sessions can also
-# use a platform clipboard. tmux keeps its own buffer in either case.
-set -s set-clipboard on
-{{- if .isDarwin }}
-set -s copy-command 'if [ -z "$SSH_CONNECTION" ]; then pbcopy; fi'
-{{- else }}
-set -s copy-command 'if [ -z "$SSH_CONNECTION" ]; then
-    if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null; then wl-copy
-    elif command -v pbcopy >/dev/null; then pbcopy
-    elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null; then xclip -selection clipboard
-    elif [ -n "$DISPLAY" ] && command -v xsel >/dev/null; then xsel --clipboard --input
-    fi
-fi'
-{{- end }}
-bind -T copy-mode-vi y send -X copy-pipe-and-cancel
-bind -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel
-bind -T copy-mode-vi Y if -F '#{selection_present}' {
-    send -X copy-selection-and-cancel -C
-    paste-buffer -p
-}
-bind -T copy-mode-vi M-y if -F '#{selection_present}' {
-    send -X copy-pipe-and-cancel
-    paste-buffer -p
-}
-bind -T copy-mode-vi ! send -FX copy-pipe-and-cancel -CP 'tr -d "\n" | tmux load-buffer -w - && tmux save-buffer - | #{copy-command}'
-bind y copy-mode \; send -X copy-pipe-line-and-cancel
-bind Y run-shell 'tmux set-buffer -w #{q:pane_current_path} && printf %s #{q:pane_current_path} | #{copy-command}'
-
+{{ template "tmux/clipboard.conf.tmpl" . }}
 # Auto Set Title Names
 set -g set-titles on
 set -g set-titles-string '#{host_short} - #{pane_current_command}'
@@ -78,48 +51,7 @@ set -g set-titles-string '#{host_short} - #{pane_current_command}'
 # Keep detached sessions alive.
 set -g destroy-unattached off
 
-# ---------------------
-# Status Bar Settings
-# ---------------------
-
-# General status bar configuration
-set -g status on
-set -g status-interval 30
-set -g status-justify left
-set -g status-style none,bg=colour236
-set -g status-left-length 100
-set -g status-right-length 100
-
-# Status bar appearance
-set -g status-left "#[fg=colour235,bg=colour109,bold] #S #[fg=colour109,bg=colour236,nobold,nounderscore,noitalics]"
-set -g status-right "#[fg=colour239,bg=colour236,nobold,nounderscore,noitalics]#[fg=colour250,bg=colour239] %Y-%m-%d  %H:%M #[fg=colour109,bg=colour239,nobold,nounderscore,noitalics]#[fg=colour235,bg=colour109] #h "
-
-# Message style
-set -g message-style fg=colour250,bg=colour239
-set -g message-command-style fg=colour250,bg=colour239
-
-# Pane border styles
-set -g pane-border-style fg=colour239
-set -g pane-active-border-style fg=colour109
-
-# Popup styles
-set -g popup-style default
-set -g popup-border-style fg=colour109
-set -g popup-border-lines rounded
-
-# ---------------------
-# Window Settings
-# ---------------------
-
-# Window status styles
-setw -g window-status-style none,fg=colour250,bg=colour236
-setw -g window-status-activity-style none
-setw -g window-status-separator ""
-
-# Window status format
-setw -g window-status-format "#[fg=colour250,bg=colour236] #I #[fg=colour250,bg=colour236] #W "
-setw -g window-status-current-format "#[fg=colour236,bg=colour239,nobold,nounderscore,noitalics]#[fg=colour250,bg=colour239] #I #[fg=colour250,bg=colour239] #W #[fg=colour239,bg=colour236,nobold,nounderscore,noitalics]"
-
+{{ template "tmux/status.conf" . }}
 # ---------------------
 # Session snapshots
 # ---------------------
