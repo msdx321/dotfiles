@@ -1,3 +1,6 @@
+-- Works from any app.
+rex.bind("cmd+t", "client.visibility.toggle")
+
 rex.bind("cmd+n", "client.tab.new")
 rex.bind("cmd+r", "client.tab.rename")
 
