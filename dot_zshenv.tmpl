@@ -11,15 +11,15 @@ export EDITOR="${EDITOR:-nvim}"
 export EDITOR="${EDITOR:-vim}"
 {{- end }}
 
-# Keep forwarded agents and explicit socket choices intact.
-if [[ ! -v SSH_AUTH_SOCK && -z ${SSH_CONNECTION-}${SSH_CLIENT-}${SSH_TTY-} ]]; then
+# Only discover a missing local agent. No Git or key lookup on shell startup.
+if [[ -z ${SSH_CONNECTION-}${SSH_CLIENT-}${SSH_TTY-} &&
 {{- if .isDarwin }}
-  _login_agent_sock=$(/bin/launchctl getenv SSH_AUTH_SOCK 2>/dev/null)
-  [[ -S $_login_agent_sock ]] && export SSH_AUTH_SOCK=$_login_agent_sock
-  unset _login_agent_sock
+      ! -S ${SSH_AUTH_SOCK-} ]]; then
 {{- else }}
-  if [[ -n ${XDG_RUNTIME_DIR-} && -S $XDG_RUNTIME_DIR/ssh-agent.socket ]]; then
-    export SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent.socket
-  fi
+      ! -v SSH_AUTH_SOCK && -n ${XDG_RUNTIME_DIR-} && -S $XDG_RUNTIME_DIR/ssh-agent.socket ]]; then
 {{- end }}
+  if _login_agent_sock=$("$HOME/.local/bin/git-ssh-sign" --discover-socket 2>/dev/null); then
+    export SSH_AUTH_SOCK=$_login_agent_sock
+  fi
+  unset _login_agent_sock
 fi

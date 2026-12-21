@@ -1,6 +1,10 @@
 #!/bin/sh
 
-if [ "$1" = --print-socket ]; then
+discover=no
+if [ "$1" = --discover-socket ]; then
+    # Zsh only needs the socket. An empty agent is still useful to ssh-add.
+    discover=yes
+elif [ "$1" = --print-socket ]; then
     key=$(git config --get user.signingkey) || exit 1
     key=${key#key::}
 elif [ "$1" = -Y ] && [ "$2" = sign ] && [ "$5" = -f ] && [ "$7" = -U ]; then
@@ -13,7 +17,11 @@ fi
 # Only a disconnected agent permits fallback. A locked or empty one is still
 # the user's chosen agent.
 try_agent() {
-    [ -n "$1" ] || return 1
+    [ -S "$1" ] || return 1
+    if [ "$discover" = yes ]; then
+        printf '%s\n' "$1"
+        exit 0
+    fi
     keys=$(SSH_AUTH_SOCK="$1" ssh-add -L 2>/dev/null) || {
         [ "$?" -eq 2 ] && return 1
     }
@@ -28,24 +36,66 @@ try_agent() {
     export SSH_AUTH_SOCK="$1"
 }
 
-find_agent() {
-    try_agent "$SSH_AUTH_SOCK" && return 0
-    # Never substitute a local identity for a forwarded or custom agent.
-    [ -z "$SSH_CONNECTION$SSH_CLIENT$SSH_TTY" ] || return 1
-{{- if .isDarwin }}
-    case "$SSH_AUTH_SOCK" in
-        ''|/private/tmp/com.apple.launchd.*/Listeners|/tmp/com.apple.launchd.*/Listeners) ;;
+is_forwarded_socket() {
+    case "$1" in
+        "$HOME"/.ssh/agent/s.*.sshd.*|/tmp/ssh-*/agent.*|/private/tmp/ssh-*/agent.*) return 0 ;;
         *) return 1 ;;
     esac
+}
+
+{{ if .isDarwin -}}
+is_launchd_socket() {
+    case "${1#/private}" in
+        /tmp/com.apple.launchd.*/Listeners|/var/run/com.apple.launchd.*/Listeners) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+{{ end -}}
+find_agent() {
+    try_agent "$SSH_AUTH_SOCK" && return 0
+
+    # A child application can lose every SSH variable, even in a remote pane.
+    clients= connection= sock=
     if [ -n "$TMUX" ] && [ -n "$TMUX_PANE" ]; then
-        sock=$(tmux display-message -p -t "$TMUX_PANE" '#{SSH_AUTH_SOCK}' 2>/dev/null)
-        case "$sock" in
-            /private/tmp/com.apple.launchd.*/Listeners|/tmp/com.apple.launchd.*/Listeners) try_agent "$sock" && return 0 ;;
-        esac
+        session=$(tmux display-message -p -t "$TMUX_PANE" \
+            '#{pane_id}|#{session_attached}|#{SSH_CONNECTION}|#{SSH_AUTH_SOCK}' 2>/dev/null) || return 1
+        IFS='|' read -r pane clients connection sock <<EOF
+$session
+EOF
+        [ "$pane" = "$TMUX_PANE" ] || return 1
     fi
-    try_agent "$(/bin/launchctl getenv SSH_AUTH_SOCK 2>/dev/null)"
+
+    # After ssh -A reconnects, only the client port may change. Never fall
+    # back to a local agent. Require one client and the exact signing key.
+    if [ -n "$SSH_CONNECTION$SSH_CLIENT$SSH_TTY$connection" ]; then
+        [ "$discover" = no ] && [ "$clients" = 1 ] && [ -n "$SSH_CONNECTION" ] || return 1
+        [ "${connection%% *}" = "${SSH_CONNECTION%% *}" ] &&
+            [ "${connection#* * }" = "${SSH_CONNECTION#* * }" ] || return 1
+        is_forwarded_socket "$SSH_AUTH_SOCK" && is_forwarded_socket "$sock" || return 1
+        [ "$sock" != "$SSH_AUTH_SOCK" ] && [ -O "$sock" ] && try_agent "$sock"
+        return
+    fi
+{{- if .isDarwin }}
+    [ -z "$SSH_AUTH_SOCK" ] || is_launchd_socket "$SSH_AUTH_SOCK" || return 1
+    if [ -n "$sock" ] && [ "$sock" != "$SSH_AUTH_SOCK" ]; then
+        is_launchd_socket "$sock" || return 1
+        [ -O "$sock" ] && try_agent "$sock" && return 0
+    fi
+    sock=$(/bin/launchctl getenv SSH_AUTH_SOCK 2>/dev/null)
+    if [ -n "$sock" ] && [ "$sock" != "$SSH_AUTH_SOCK" ]; then
+        try_agent "$sock" && return 0
+        is_launchd_socket "$sock" || return 1
+    fi
+
+    # getenv can succeed with an empty value outside the GUI bootstrap domain.
+    # Ask only this user's OpenSSH service. Never scan /tmp for other agents.
+    sock=$(/bin/launchctl print "gui/${UID:-$(id -u)}/com.openssh.ssh-agent" 2>/dev/null |
+        /usr/bin/awk '$1 == "path" && $2 == "=" && $3 ~ /\/Listeners$/ { print $3; exit }')
+    is_launchd_socket "$sock" && [ -O "$sock" ] && try_agent "$sock"
 {{- else }}
     if [ -z "$SSH_AUTH_SOCK" ] && [ -n "$XDG_RUNTIME_DIR" ]; then
+        [ -z "$sock" ] || [ "$sock" = "$XDG_RUNTIME_DIR/ssh-agent.socket" ] || return 1
         try_agent "$XDG_RUNTIME_DIR/ssh-agent.socket" && return 0
     fi
     return 1
