@@ -32,7 +32,7 @@ window-save-state = always
 
 {{ end -}}
 {{ if .isDarwin -}}
-# Tabby-compatible shortcuts where Ghostty has matching actions.
+# Tab and split shortcuts.
 keybind = global:super+t=toggle_visibility
 keybind = super+n=new_tab
 keybind = super+w=close_tab:this
