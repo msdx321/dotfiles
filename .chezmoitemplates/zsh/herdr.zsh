@@ -1,6 +1,6 @@
 if [[ $HERDR_ENV == 1 ]]; then
-  # Only attach known interactive invocations to the shared server.
-  _codex_should_attach() {
+  # Only select the server for recognized local TUI invocations.
+  _codex_use_embedded() {
     [[ -t 0 && -t 1 && ! -v CODEX_EXEC_SERVER_URL ]] || return 1
 
     while (( $# )); do
@@ -8,10 +8,12 @@ if [[ $HERDR_ENV == 1 ]]; then
         --) return 0 ;;
         agents|resume|fork) ;;
         --last|--all|--include-non-interactive|--no-alt-screen|--search|--approve-for-me) ;;
-        -m|--model|-C|--cd|-i|--image|-s|--sandbox|-a|--ask-for-approval)
+        --worktree|--strict-config|--oss) ;;
+        -m|--model|-C|--cd|-i|--image|-s|--sandbox|-a|--ask-for-approval|\
+        -c|--config|-p|--profile|--add-dir|--enable|--disable|--local-provider)
           (( $# > 1 )) && shift
           ;;
-        --(model|cd|image|sandbox|ask-for-approval)=*) ;;
+        --(model|cd|image|sandbox|ask-for-approval|config|profile|add-dir|enable|disable|local-provider)=*) ;;
         -*) return 1 ;;
         *)
           # A positional argument can also be a prompt or session ID.
@@ -27,9 +29,9 @@ if [[ $HERDR_ENV == 1 ]]; then
 
   codex() {
     local -a args
-    if _codex_should_attach "$@"; then
-      command codex app-server daemon start >/dev/null || return
-      args=(--remote unix://)
+    # Command Center switches omit CLI overrides. Keep the server scoped to this pane.
+    if _codex_use_embedded "$@"; then
+      args=(--no-daemon)
     fi
 
     # Codex's core environment omits the pane identity and session socket.
