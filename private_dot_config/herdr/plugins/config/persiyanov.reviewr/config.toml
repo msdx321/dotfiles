@@ -1,3 +1,0 @@
-auto_open = false
-editor = "nvim +{line} {file}"
-gitlab_host = "gitlab.mpi-sws.org"

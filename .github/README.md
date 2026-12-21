@@ -9,7 +9,7 @@
 | 修改内容 | 源文件 |
 | --- | --- |
 | 环境变量、登录、交互启动顺序 | `dot_zshenv.tmpl`、`dot_zprofile.tmpl`、`dot_zshrc.tmpl` |
-| 补全、zoxide、命令别名、Herdr | `.chezmoitemplates/zsh/` |
+| 补全、zoxide、命令别名、Rex | `.chezmoitemplates/zsh/` |
 | Zim 模块和加载顺序 | `dot_zimrc.tmpl` |
 | tmux 基础设置、快捷键和会话恢复 | `dot_tmux.conf.tmpl` |
 | tmux 剪贴板、状态栏 | `.chezmoitemplates/tmux/` |

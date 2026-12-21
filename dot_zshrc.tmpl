@@ -1,6 +1,6 @@
 # Embedded terminals and command runners need their own shell.
 if [[ -t 0 && -t 1 && -z $TMUX && -z $ZSH_EXECUTION_STRING &&
-      $HERDR_ENV != 1 && -z $REX_BLOCK && -z $INSIDE_EMACS && -z $EMACS && -z $VIM &&
+      -z $REX_BLOCK && -z $INSIDE_EMACS && -z $EMACS && -z $VIM &&
       -z $INTELLIJ_ENVIRONMENT_READER && -z $ZED_TERM && $TERM_PROGRAM != vscode &&
       -z $VSCODE_INJECTION && $ZSH_TMUX_AUTOSTARTED != true ]] && (( $+commands[tmux] )); then
   ZSH_TMUX_AUTOSTARTED=true command tmux new-session -A -s "{{ .chezmoi.os }}" && exit

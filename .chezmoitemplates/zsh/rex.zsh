@@ -1,4 +1,4 @@
-if [[ $HERDR_ENV == 1 || ( -n $REX_BLOCK && -n $REX_SERVER && -z $TMUX ) ]]; then
+if [[ -n $REX_BLOCK && -n $REX_SERVER && -z $TMUX ]]; then
   # Only select the server for recognized local TUI invocations.
   _codex_use_embedded() {
     [[ -t 0 && -t 1 && ! -v CODEX_EXEC_SERVER_URL ]] || return 1
@@ -35,14 +35,8 @@ if [[ $HERDR_ENV == 1 || ( -n $REX_BLOCK && -n $REX_SERVER && -z $TMUX ) ]]; the
     fi
 
     # Codex's core environment omits the pane identity and session socket.
-    local -a keys
-    if [[ $HERDR_ENV == 1 ]]; then
-      keys=(HERDR_ENV HERDR_SOCKET_PATH HERDR_BIN_PATH HERDR_WORKSPACE_ID HERDR_TAB_ID HERDR_PANE_ID)
-    else
-      keys=(REX_BLOCK REX_SERVER)
-    fi
     local key value
-    for key in "${keys[@]}"; do
+    for key in REX_BLOCK REX_SERVER; do
       value=${(P)key}
       [[ -n $value ]] || continue
       value=${value//\\/\\\\}
