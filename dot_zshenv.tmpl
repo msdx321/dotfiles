@@ -7,14 +7,19 @@ path=("$HOME/.local/bin" "$HOME/.bun/bin" "${path[@]}")
 
 {{ if lookPath "nvim" -}}
 export EDITOR="${EDITOR:-nvim}"
-{{ else -}}
+{{- else -}}
 export EDITOR="${EDITOR:-vim}"
 {{- end }}
 
-# Recover the macOS login agent when the parent process omits its socket.
-if [[ ! -S ${SSH_AUTH_SOCK:-} && $OSTYPE == darwin* ]]; then
-  _login_agent_sock=$(/bin/launchctl print "gui/$UID/com.openssh.ssh-agent" 2>/dev/null |
-    /usr/bin/awk '/^[[:space:]]*path = .*\/Listeners$/ { print $3; exit }')
+# Keep forwarded agents and explicit socket choices intact.
+if [[ ! -v SSH_AUTH_SOCK && -z ${SSH_CONNECTION-}${SSH_CLIENT-}${SSH_TTY-} ]]; then
+{{- if .isDarwin }}
+  _login_agent_sock=$(/bin/launchctl getenv SSH_AUTH_SOCK 2>/dev/null)
   [[ -S $_login_agent_sock ]] && export SSH_AUTH_SOCK=$_login_agent_sock
   unset _login_agent_sock
+{{- else }}
+  if [[ -n ${XDG_RUNTIME_DIR-} && -S $XDG_RUNTIME_DIR/ssh-agent.socket ]]; then
+    export SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent.socket
+  fi
+{{- end }}
 fi

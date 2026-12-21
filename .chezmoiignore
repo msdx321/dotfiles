@@ -37,6 +37,18 @@ Library/
 !.tmux.conf
 !.vimrc
 !.zshrc
+!.zshenv
+!.local
+.local/*
+!.local/bin
+.local/bin/*
+!.local/bin/git-ssh-sign
+!.local/bin/terminal-setup
+!.config
+.config/*
+!.config/git
+.config/git/*
+!.config/git/allowed_signers
 !.zimrc
 {{- end }}
 

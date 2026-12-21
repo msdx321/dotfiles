@@ -1,7 +1,7 @@
 [user]
 	email = msdx321@gmail.com
 	name = msdx321
-	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTdYWG7wJd9UDKJFfCKx6Yin1vWfrDSbn2WpjTVUis+
+	signingkey = key::ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTdYWG7wJd9UDKJFfCKx6Yin1vWfrDSbn2WpjTVUis+
 [color]
 	ui = auto
 [core]
@@ -11,9 +11,9 @@
   editor = vim
 {{- end }}
   excludesfile = ~/.gitignore_global
-{{- if not .isDarwin }}
+{{- if and .isArch (not .hasDesktop) }}
 [credential]
-	helper = store
+	helper = cache
 {{- end }}
 [alias]
 	ll = log --graph --pretty=format:'%C(yellow)%h%Creset -%C(cyan)%d%Creset %s %Cgreen(%an, %cr)' --abbrev-commit
@@ -23,10 +23,9 @@
 	gpgsign = true
 [gpg]
 	format = ssh
-{{- if .isPersonalDevice }}
 [gpg "ssh"]
+	program = {{ joinPath .chezmoi.homeDir ".local/bin/git-ssh-sign" | quote }}
 	allowedSignersFile = ~/.config/git/allowed_signers
-{{- end }}
 {{- end }}
 [push]
 	autoSetupRemote = true

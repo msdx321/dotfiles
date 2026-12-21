@@ -1,0 +1,63 @@
+#!/bin/sh
+
+if [ "$1" = --print-socket ]; then
+    key=$(git config --get user.signingkey) || exit 1
+    key=${key#key::}
+elif [ "$1" = -Y ] && [ "$2" = sign ] && [ "$5" = -f ] && [ "$7" = -U ]; then
+    # Git writes the exact public key (including a -S override) to a temporary file.
+    key=$(cat "$6") || exit 1
+else
+    exec ssh-keygen "$@"
+fi
+
+# Only a disconnected agent permits fallback. A locked or empty one is still
+# the user's chosen agent.
+try_agent() {
+    [ -n "$1" ] || return 1
+    keys=$(SSH_AUTH_SOCK="$1" ssh-add -L 2>/dev/null) || {
+        [ "$?" -eq 2 ] && return 1
+    }
+    if ! printf '%s\n' "$keys" | awk -v key="$key" '
+        BEGIN { split(key, k) }
+        $1 == k[1] && $2 == k[2] { found = 1 }
+        END { exit !found }
+    '; then
+        echo 'Unlock the SSH agent or load the configured Git signing key.' >&2
+        exit 1
+    fi
+    export SSH_AUTH_SOCK="$1"
+}
+
+find_agent() {
+    try_agent "$SSH_AUTH_SOCK" && return 0
+    # Never substitute a local identity for a forwarded or custom agent.
+    [ -z "$SSH_CONNECTION$SSH_CLIENT$SSH_TTY" ] || return 1
+{{- if .isDarwin }}
+    case "$SSH_AUTH_SOCK" in
+        ''|/private/tmp/com.apple.launchd.*/Listeners|/tmp/com.apple.launchd.*/Listeners) ;;
+        *) return 1 ;;
+    esac
+    if [ -n "$TMUX" ] && [ -n "$TMUX_PANE" ]; then
+        sock=$(tmux display-message -p -t "$TMUX_PANE" '#{SSH_AUTH_SOCK}' 2>/dev/null)
+        case "$sock" in
+            /private/tmp/com.apple.launchd.*/Listeners|/tmp/com.apple.launchd.*/Listeners) try_agent "$sock" && return 0 ;;
+        esac
+    fi
+    try_agent "$(/bin/launchctl getenv SSH_AUTH_SOCK 2>/dev/null)"
+{{- else }}
+    if [ -z "$SSH_AUTH_SOCK" ] && [ -n "$XDG_RUNTIME_DIR" ]; then
+        try_agent "$XDG_RUNTIME_DIR/ssh-agent.socket" && return 0
+    fi
+    return 1
+{{- end }}
+}
+
+find_agent || {
+    echo 'Cannot reach the SSH agent. Reconnect or refresh SSH_AUTH_SOCK.' >&2
+    exit 1
+}
+if [ "$1" = --print-socket ]; then
+    printf '%s\n' "$SSH_AUTH_SOCK"
+else
+    exec ssh-keygen "$@"
+fi
