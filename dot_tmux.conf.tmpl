@@ -1,10 +1,13 @@
 # ---------------------
 # General Settings
 # ---------------------
-set -g extended-keys on
-set -g extended-keys-format csi-u
+set -s extended-keys on
+set -sq extended-keys-format csi-u
+set -s focus-events on
+set -g history-limit 50000
+set -g display-time 4000
 
-# Change prefix key
+# Use vi bindings in copy mode and at the command prompt.
 set -g mode-keys vi
 set -g status-keys vi
 
@@ -19,9 +22,7 @@ set -g pane-base-index 1
 # An empty default-command starts the user's login shell.
 set -g default-shell "${SHELL}"
 set -g default-command ""
-{{- if .isDarwin }}
 set -s default-terminal "tmux-256color"
-{{- end }}
 
 # Change escape delay
 set -sg escape-time 10
@@ -33,19 +34,48 @@ set -g renumber-windows on
 bind c new-window -c "#{pane_current_path}"
 bind % split-window -h -c "#{pane_current_path}"
 bind '"' split-window -v -c "#{pane_current_path}"
+bind b last-window
+bind C-p previous-window
+bind C-n next-window
 bind r source-file ~/.tmux.conf \; display-message "Config reloaded"
+bind R source-file ~/.tmux.conf \; display-message "Config reloaded"
 
 # Enable TrueColor
 set -s terminal-overrides[1] 'xterm-256color:RGB'
 
-# Enable OSC-52 clipboard
+# OSC 52 reaches the attached terminal over SSH. Local sessions can also
+# use a platform clipboard. tmux keeps its own buffer in either case.
 set -s set-clipboard on
+{{- if .isDarwin }}
+set -s copy-command 'if [ -z "$SSH_CONNECTION" ]; then pbcopy; fi'
+{{- else }}
+set -s copy-command 'if [ -z "$SSH_CONNECTION" ]; then
+    if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null; then wl-copy
+    elif command -v pbcopy >/dev/null; then pbcopy
+    elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null; then xclip -selection clipboard
+    elif [ -n "$DISPLAY" ] && command -v xsel >/dev/null; then xsel --clipboard --input
+    fi
+fi'
+{{- end }}
+bind -T copy-mode-vi y send -X copy-pipe-and-cancel
+bind -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel
+bind -T copy-mode-vi Y if -F '#{selection_present}' {
+    send -X copy-selection-and-cancel -C
+    paste-buffer -p
+}
+bind -T copy-mode-vi M-y if -F '#{selection_present}' {
+    send -X copy-pipe-and-cancel
+    paste-buffer -p
+}
+bind -T copy-mode-vi ! send -FX copy-pipe-and-cancel -CP 'tr -d "\n" | tmux load-buffer -w - && tmux save-buffer - | #{copy-command}'
+bind y copy-mode \; send -X copy-pipe-line-and-cancel
+bind Y run-shell 'tmux set-buffer -w #{q:pane_current_path} && printf %s #{q:pane_current_path} | #{copy-command}'
 
 # Auto Set Title Names
 set -g set-titles on
 set -g set-titles-string '#{host_short} - #{pane_current_command}'
 
-# Turn off desotry on unattched
+# Keep detached sessions alive.
 set -g destroy-unattached off
 
 # ---------------------
@@ -54,6 +84,7 @@ set -g destroy-unattached off
 
 # General status bar configuration
 set -g status on
+set -g status-interval 30
 set -g status-justify left
 set -g status-style none,bg=colour236
 set -g status-left-length 100
@@ -90,21 +121,11 @@ setw -g window-status-format "#[fg=colour250,bg=colour236] #I #[fg=colour250,
 setw -g window-status-current-format "#[fg=colour236,bg=colour239,nobold,nounderscore,noitalics]#[fg=colour250,bg=colour239] #I #[fg=colour250,bg=colour239] #W #[fg=colour239,bg=colour236,nobold,nounderscore,noitalics]"
 
 # ---------------------
-# TPM
+# Session snapshots
 # ---------------------
 
-# List of plugins
-set -g @plugin 'tmux-plugins/tpm'
-set -g @plugin 'graemedavidson/tmux-pane-focus'
-set -g @plugin 'idevtier/tmux-cargo'
-set -g @plugin 'jaclu/tmux-power-zoom'
-set -g @plugin 'laktak/extrakto'
-set -g @plugin 'sainnhe/tmux-fzf'
-set -g @plugin 'tmux-plugins/tmux-continuum'
-set -g @plugin 'tmux-plugins/tmux-cowboy'
-set -g @plugin 'tmux-plugins/tmux-resurrect'
-set -g @plugin 'tmux-plugins/tmux-sensible'
-set -g @plugin 'tmux-plugins/tmux-yank'
-
-# Initialize TMUX plugin manager (keep this line at the very bottom of tmux.conf)
-run '~/.tmux/plugins/tpm/tpm'
+# Continuum needs the save script registered by resurrect.
+run-shell 'cd "$HOME/.tmux/plugins" 2>/dev/null || exit 0
+    [ -x tmux-resurrect/resurrect.tmux ] || exit 0
+    tmux-resurrect/resurrect.tmux || exit 1
+    if [ -x tmux-continuum/continuum.tmux ]; then tmux-continuum/continuum.tmux; fi'
