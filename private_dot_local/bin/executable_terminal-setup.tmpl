@@ -36,22 +36,9 @@ ZSH
       echo 'Neovim is not installed. Skipping editor setup.' >&2
       exit 1
     fi
-    # Bootstrap both managers at the locked revisions before resolving extras.
-    nvim -u NONE -i NONE --headless -l - <<'LUA'
-local lock = vim.json.decode(table.concat(vim.fn.readfile(vim.fn.stdpath("config") .. "/lazy-lock.json"), "\n"))
-for _, repo in ipairs({ "folke/lazy.nvim", "LazyVim/LazyVim" }) do
-  local name = vim.fn.fnamemodify(repo, ":t")
-  local dir = vim.fn.stdpath("data") .. "/lazy/" .. name
-  if not vim.uv.fs_stat(dir) then
-    local rev = assert(lock[name].commit)
-    vim.fn.system({ "git", "clone", "--filter=blob:none", "--no-checkout", "https://github.com/" .. repo .. ".git", dir })
-    assert(vim.v.shell_error == 0, "cannot clone " .. repo)
-    vim.fn.system({ "git", "-C", dir, "checkout", "--detach", rev })
-    assert(vim.v.shell_error == 0, "cannot check out " .. rev)
-  end
-end
+    exec nvim -u NONE -i NONE --headless -l - <<'LUA'
+{{ template "setup/editor.lua" . -}}
 LUA
-    exec nvim --headless --cmd 'let g:dotfiles_install = 1' '+Lazy! restore' +qa
 {{- else }}
     echo 'Skipping editor setup on non-personal devices.' >&2
 {{- end }}

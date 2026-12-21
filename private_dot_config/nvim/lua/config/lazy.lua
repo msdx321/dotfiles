@@ -1,5 +1,6 @@
 local root = vim.fn.stdpath("data") .. "/lazy/"
 local install = vim.g.dotfiles_install == 1
+local lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json"
 
 local function ready()
   if
@@ -14,7 +15,6 @@ local function ready()
   end
 
   -- Avoid loading a partial plugin set after an interrupted installation.
-  local lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json"
   if vim.fn.filereadable(lockfile) == 0 then
     return false
   end
@@ -39,7 +39,15 @@ end
 
 vim.opt.rtp:prepend(root .. "lazy.nvim")
 
+-- Lazy writes its lock after a restore, including partial failures.
+if install then
+  local copy = vim.fn.tempname()
+  assert(vim.uv.fs_copyfile(lockfile, copy))
+  lockfile = copy
+end
+
 require("lazy").setup({
+  lockfile = lockfile,
   spec = {
     -- add LazyVim and import its plugins
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
