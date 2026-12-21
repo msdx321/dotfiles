@@ -25,7 +25,7 @@ hide_tab_bar_when_single_tab = true
 
 {{ if or .isDarwin .hasDesktop -}}
 [ui.toast]
-delivery = "system"
+delivery = "{{ if .isDarwin }}terminal{{ else }}system{{ end }}"
 
 {{ end -}}
 [keys]
@@ -43,3 +43,7 @@ height = "100%"
 key = "prefix+ctrl+r"
 type = "plugin_action"
 command = "persiyanov.reviewr.toggle"
+{{ if .isDarwin }}
+[ui.sound]
+enabled = false
+{{ end -}}

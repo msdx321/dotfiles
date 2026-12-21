@@ -11,7 +11,6 @@
         "editor.defaultFormatter": "vscode.html-language-features"
     },
     "security.workspace.trust.untrustedFiles": "open",
-    "terminal.external.linuxExec": "xterm-256color",
     "terminal.integrated.defaultProfile.linux": "zsh",
     "extensions.ignoreRecommendations": true,
 {{ if and .isDarwin (eq .chezmoi.hostname "mbk-24-0346") -}}
