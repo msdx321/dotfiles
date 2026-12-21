@@ -1,62 +1,6 @@
-{{- /* Exclude macOS-only paths on non-Darwin systems. */ -}}
-{{- if not .isDarwin }}
-Library/
-.zprofile
-{{- end }}
-
-{{- /* Exclude desktop-only Linux config when not on a Linux desktop. */ -}}
-{{- if or (not .isLinux) (not .hasDesktop) }}
-.config/alacritty
-.config/electron-flags.conf
-.config/ghostty
-.config/Code
-.config/gtk-3.0
-.config/gtk-4.0
-.config/tabby
-.local/share/fcitx5
-{{- end }}
-
-{{- /* Exclude app configs when the corresponding app is not installed. */ -}}
-{{- if not (or (lookPath "hx") (lookPath "helix")) }}
-.config/helix
-{{- end }}
-{{- if or (not (lookPath "lazygit")) .isDarwin }}
-.config/lazygit
-{{- end }}
-{{- if not (lookPath "nvim") }}
-.config/nvim
-{{- end }}
-
 .codex/AGENTS.md
 
-{{- /* Keep only a minimal shell/git baseline on non-personal devices. */ -}}
-{{- if and (not .isPersonalDevice) (not .isWindows) }}
-*
-!.gitconfig
-!.gitignore_global
-!.tmux.conf
-!.vimrc
-!.zshrc
-!.zshenv
-!.local
-.local/*
-!.local/bin
-.local/bin/*
-!.local/bin/git-ssh-sign
-!.local/bin/terminal-setup
-!.config
-.config/*
-!.config/git
-.config/git/*
-!.config/git/allowed_signers
-!.zimrc
-{{- end }}
-
-{{- /* Exclude Windows-only paths on non-Windows systems. */ -}}
-{{- if not .isWindows }}
-Documents/
-AppData/
-{{- else }}
+{{- if .isWindows }}
 *
 !.gitconfig
 !.gitignore_global
@@ -70,5 +14,57 @@ AppData/
 !AppData/**
 !Documents
 !Documents/**
+{{- end }}
+
+{{- else if not .isPersonalDevice }}
+{{- /* Minimal Unix shell, editor and Git signing setup. */}}
+*
+!.gitconfig
+!.gitignore_global
+!.tmux.conf
+!.vimrc
+!.zshrc
+!.zshenv
+!.zimrc
+!.local
+.local/*
+!.local/bin
+.local/bin/*
+!.local/bin/git-ssh-sign
+!.local/bin/terminal-setup
+!.config
+.config/*
+!.config/git
+.config/git/*
+!.config/git/allowed_signers
+
+{{- else }}
+{{- /* Personal Unix machines. */}}
+Documents/
+AppData/
+{{- if not .isDarwin }}
+Library/
+.zprofile
+{{- end }}
+{{- if not (and .isLinux .hasDesktop) }}
+.config/alacritty
+.config/electron-flags.conf
+.config/ghostty
+.config/Code
+.config/gtk-3.0
+.config/gtk-4.0
+.config/tabby
+.local/share/fcitx5
+{{- end }}
+
+{{- /* Apply app settings only where the corresponding program is available. */}}
+{{- if not (or (lookPath "hx") (lookPath "helix")) }}
+.config/helix
+{{- end }}
+{{- if or .isDarwin (not (lookPath "lazygit")) }}
+.config/lazygit
+{{- end }}
+{{- if not (lookPath "nvim") }}
+.config/nvim
 {{- end }}
 {{- end }}
