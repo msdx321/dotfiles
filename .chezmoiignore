@@ -68,3 +68,13 @@ Library/
 .config/nvim
 {{- end }}
 {{- end }}
+
+{{- if lookPath "starship" }}
+{{- if .isWindows }}
+!.config
+.config/*
+{{- end }}
+!.config/starship.toml
+{{- else }}
+.config/starship.toml
+{{- end }}
