@@ -4,8 +4,13 @@ add_newline = false
 palette = "tomorrow_night_eighties"
 scan_timeout = 10
 command_timeout = 100
+{{- /* Starship has no right prompt in PowerShell. */}}
+{{- if .isWindows }}
+format = "$directory$git_branch$git_commit$git_state$git_status$status$cmd_duration$jobs$direnv$package$python$rust$character"
+{{- else }}
 format = "$directory$git_branch$git_commit$git_state$git_status$character"
 right_format = "$status$cmd_duration$jobs$direnv$package$python$rust"
+{{- end }}
 continuation_prompt = "[∙](bright-black) "
 
 [palettes.tomorrow_night_eighties]
