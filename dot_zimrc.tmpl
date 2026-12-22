@@ -3,6 +3,9 @@ zmodule zsh-users/zsh-completions --fpath src --cmd '_terminal_compinit'
 zmodule ohmyzsh/ohmyzsh --root lib --source directories.zsh
 zmodule ohmyzsh/ohmyzsh --root lib --source history.zsh
 zmodule ohmyzsh/ohmyzsh --root lib --source git.zsh
+{{- if .isDarwin }}
+zmodule ohmyzsh/ohmyzsh --root plugins/brew --if-command brew
+{{- end }}
 zmodule ohmyzsh/ohmyzsh --root plugins/fancy-ctrl-z
 zmodule ohmyzsh/ohmyzsh --root plugins/npm --if-command npm
 zmodule ohmyzsh/ohmyzsh --root plugins/sudo

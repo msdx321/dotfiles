@@ -1,2 +1,63 @@
 model_reasoning_effort = "medium"
+model_reasoning_summary = "detailed"
 personality = "pragmatic"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+approvals_reviewer = "auto_review"
+suppress_unstable_features_warning = true
+
+[agents]
+enabled = true
+
+[features]
+hooks = true
+unified_exec = true
+plugins = true
+goals = true
+memories = true
+local_thread_store_compression = true
+async_compaction = true
+prevent_idle_sleep = true
+
+[features.context_management]
+experimental_mode = true
+
+[memories]
+generate_memories = true
+use_memories = true
+disable_on_external_context = true
+
+[analytics]
+enabled = false
+
+[tui]
+theme = "catppuccin-mocha"
+status_line = [
+    "model-with-reasoning",
+    "current-dir",
+    "thread-name",
+    "run-state",
+    "context-remaining",
+    "estimated-thread-cost",
+    "approval-mode",
+]
+status_line_use_colors = true
+animations = true
+collapse_turn_details = false
+close_command_center_on_chat_switch = true
+
+[tui.effects]
+starfield = false
+
+[desktop]
+ambient-suggestions-enabled = false
+conversationDetailMode = "STEPS_PROSE"
+followUpQueueMode = "steer"
+defaultTerminalLocation = "bottom"
+show-context-window-usage = true
+reduced-motion-preference = "on"
+open-link-in-target-preference = "external-browser"
+avatar-overlay-pet-visible = false
+git-branch-prefix = ""
+confirm-before-close = "never"
+external-agent-import-sync-enabled = false

@@ -14,9 +14,6 @@
 !AppData/**
 !Documents
 !Documents/**
-!.config
-.config/*
-!.config/starship.toml
 {{- end }}
 
 {{- else if not .isPersonalDevice }}
@@ -70,4 +67,14 @@ Library/
 {{- if not (lookPath "nvim") }}
 .config/nvim
 {{- end }}
+{{- end }}
+
+{{- if lookPath "starship" }}
+{{- if .isWindows }}
+!.config
+.config/*
+{{- end }}
+!.config/starship.toml
+{{- else }}
+.config/starship.toml
 {{- end }}
