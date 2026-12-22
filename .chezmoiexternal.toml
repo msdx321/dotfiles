@@ -1,0 +1,7 @@
+{{ if .isWindows -}}
+# PowerShell version of the davidde/git aliases that .zimrc loads.
+["Documents/PowerShell/git.plugin.ps1"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/davidde/git/68b2c589fd4bd791ec1f89a92148d5a8439ea38c/git.plugin.ps1"
+    checksum.sha256 = "089bba3322ce2d0cd3eff02871c1f1f6f671b40d18e14c20d13d40fce7449152"
+{{ end -}}

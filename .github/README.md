@@ -14,6 +14,7 @@
 | tmux 基础设置、快捷键和会话恢复 | `dot_tmux.conf.tmpl` |
 | tmux 剪贴板、状态栏 | `.chezmoitemplates/tmux/` |
 | Git、SSH 签名、Vim、Neovim | `dot_gitconfig.tmpl`、`private_dot_local/bin/executable_git-ssh-sign.tmpl`、`dot_vimrc.tmpl`、`private_dot_config/nvim/` |
+| Windows 的 PowerShell 7 和 git 别名 | `private_Documents/PowerShell/`、`.chezmoiexternal.toml` |
 | 平台判断和文件范围 | `.chezmoi.toml.tmpl`、`.chezmoiignore` |
 | 系统包、Zim 和 tmux 插件版本 | `.chezmoidata/packages.yaml`、`.chezmoidata/plugins.yaml` |
 | 部署命令和终端文件清单 | `private_dot_local/bin/executable_terminal-setup.tmpl`、`.chezmoitemplates/setup/` |
@@ -30,7 +31,7 @@ chezmoi apply --parent-dirs ~/.local/bin/terminal-setup
 setup="$HOME/.local/bin/terminal-setup"
 ```
 
-仅个人 macOS 和 Arch 设备可选用 `"$setup" packages` 安装系统包，包含 Neovim 和 lazygit。macOS 需要 Homebrew。其他 Linux 和非个人设备自行准备所需工具。Windows 直接使用 chezmoi，不部署此脚本。
+仅个人 macOS 和 Arch 设备可选用 `"$setup" packages` 安装系统包，包含 Neovim 和 lazygit。macOS 需要 Homebrew。其他 Linux 和非个人设备自行准备所需工具。Windows 直接使用 chezmoi，不部署此脚本。先用 winget 安装 chezmoi、Starship、zoxide、fzf、fd、bat、eza 和 lazygit，再运行 `Install-PSResource PSFzf`。
 
 先准备工具，再应用配置。chezmoi 会根据当前 PATH 决定编辑器和部分应用的配置。
 
