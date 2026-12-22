@@ -40,3 +40,24 @@ if [[ -t 0 && -t 1 && $TERM != dumb ]] && (( $+commands[starship] )); then
   fi
 fi
 unset _terminal_cache
+
+# Check the pane's tty and OSC 133 hook once. Nested terminals can inherit TMUX.
+if [[ -t 0 && -t 1 && -n $TMUX && -n $TMUX_PANE && -z $ZSH_EXECUTION_STRING ]] &&
+   (( $+commands[tmux] )) &&
+   [[ $(command tmux display-message -p -t "$TMUX_PANE" '#{pane_tty} #{?pane-command-started,1,0}' 2>/dev/null) == "$TTY 1" ]]; then
+  autoload -Uz add-zsh-hook
+  _tmux_command_start() {
+    _tmux_command_running=1
+    printf '\e]133;C\a'
+  }
+  _tmux_shell_prompt() {
+    local exit_code=$?
+    if [[ -n ${_tmux_command_running-} ]]; then
+      unset _tmux_command_running
+      printf '\e]133;D;%d\a' "$exit_code"
+    fi
+    printf '\e]133;A\a'
+  }
+  add-zsh-hook preexec _tmux_command_start
+  add-zsh-hook precmd _tmux_shell_prompt
+fi

@@ -52,9 +52,22 @@ bind R source-file ~/.tmux.conf \; display-message "Config reloaded"
 set -s terminal-overrides[1] 'xterm-256color:RGB'
 
 {{ template "tmux/clipboard.conf.tmpl" . }}
-# Auto Set Title Names
+# Show the active pane's foreground program and directory in the outer terminal.
+{{- $home := regexQuoteMeta .chezmoi.homeDir }}
 set -g set-titles on
-set -g set-titles-string '#{host_short} - #{pane_current_command}'
+set -g set-titles-string '#{pane_current_command} #{s|^{{ $home }}/|~/|;s|^{{ $home }}$|~|:pane_current_path}'
+
+# Older tmux versions ignore unknown hooks with -q. OSC 133 C arrives before
+# exec, so capture the pane now and evaluate the doubled # formats after 100 ms.
+set -gwq pane-command-started {
+    run-shell -b -d 0.1 -C "if-shell -t #{hook_pane} -F '##{pane_command_running}' { select-pane -t #{hook_pane} -T '##{E:set-titles-string}' }"
+}
+# Include the first prompt. Only a changed title needs a redraw.
+set -gwq pane-shell-prompt {
+    if-shell -F '#{!=:#{pane_title},#{E:set-titles-string}}' {
+        select-pane -T '#{E:set-titles-string}'
+    }
+}
 
 # Keep detached sessions alive.
 set -g destroy-unattached off
