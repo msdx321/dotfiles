@@ -31,7 +31,9 @@ chezmoi apply --parent-dirs ~/.local/bin/terminal-setup
 setup="$HOME/.local/bin/terminal-setup"
 ```
 
-仅个人 macOS 和 Arch 设备可选用 `"$setup" packages` 安装系统包，包含 Neovim 和 lazygit。macOS 需要 Homebrew。其他 Linux 和非个人设备自行准备所需工具。Windows 直接使用 chezmoi，不部署此脚本。先用 winget 安装 chezmoi、Starship、zoxide、fzf、fd、bat、eza 和 lazygit，再运行 `Install-PSResource PSFzf`。
+仅个人 macOS 和 Arch 设备可选用 `"$setup" packages` 安装系统包，包含 Neovim 和 lazygit。macOS 需要 Homebrew。其他个人 Linux 设备自行准备所需工具。非个人设备使用精简配置，运行 `install` 时会补齐常用终端工具。
+
+Windows 直接使用 chezmoi，不部署此脚本。先用 winget 安装 chezmoi、Starship、zoxide、fzf、fd、bat、eza 和 lazygit，再运行 `Install-PSResource PSFzf`。
 
 先准备工具，再应用配置。chezmoi 会根据当前 PATH 决定编辑器和部分应用的配置。
 
@@ -42,6 +44,7 @@ setup="$HOME/.local/bin/terminal-setup"
 ```
 
 - `install` 需要 Zsh、Git 和 curl，按需下载 Zim 和 tmux 插件。新增 Zim 模块后再运行一次。
+- 精简配置的 `install` 优先用系统包管理器安装缺少的 Starship、eza、bat、fd、ripgrep、fzf 和 zoxide。无法免密安装、缺包或 fzf 不支持 `--zsh` 时，会将对应工具装到 `~/.local/bin`。macOS 上若无法通过 Homebrew 安装 eza，需要用 Cargo 编译。
 - `build` 只离线重建 Zim 和工具缓存。升级 fzf、zoxide 或 Starship 后可单独运行。
 - `editor` 仅用于已装 Neovim 的个人设备。先检查 `lazy-lock.json`，插件版本一致时直接返回。
 

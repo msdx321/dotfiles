@@ -1,19 +1,21 @@
 packages:
-  common:
+  terminal:
     - bat
     - eza
     - fd
     - fzf
+    - ripgrep
+    - starship
+    - zoxide
+
+  common:
     - git
     - lua
     - luarocks
-    - ripgrep
     - ruff
-    - starship
     - tldr
     - tmux
     - uv
-    - zoxide
     - zsh
 
   # Keep Neovim and lazygit explicit for each supported package manager.

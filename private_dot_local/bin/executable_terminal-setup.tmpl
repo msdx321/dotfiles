@@ -9,7 +9,7 @@ Usage: terminal-setup [diff|apply|packages|install|build|editor]
   diff       Preview the managed terminal files
   apply      Apply those files and rebuild existing Zim caches offline
   packages   Install system packages on personal macOS and Arch machines
-  install    Install missing Zim and tmux plugins and build caches
+  install    Install terminal tools on minimal setups, plugins and caches
   build      Rebuild Zim and shell caches offline (default)
   editor     Restore plugins for an existing Neovim installation
 HELP
@@ -25,6 +25,11 @@ case ${1:-build} in
   diff|apply) deploy "$1" ;;
   packages) install_packages ;;
   install|build)
+{{- if not .isPersonalDevice }}
+    if [ "${1:-build}" = install ]; then
+      install_terminal_tools
+    fi
+{{- end }}
     exec /bin/zsh -f -s -- "${1:-build}" <<'ZSH'
 {{ template "setup/plugins.zsh.tmpl" . }}
 {{ template "setup/cache.zsh.tmpl" . -}}

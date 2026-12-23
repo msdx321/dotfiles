@@ -3,7 +3,7 @@ install_packages() {
   echo 'Skipping system packages on non-personal devices.' >&2
 {{- else if .isDarwin }}
   brew bundle install --no-upgrade --file=- <<'BREWFILE'
-{{- range concat .packages.common .packages.darwin.brews | sortAlpha }}
+{{- range concat .packages.terminal .packages.common .packages.darwin.brews | sortAlpha }}
 brew {{ . | quote }}
 {{- end }}
 {{- range .packages.darwin.casks }}
@@ -11,8 +11,79 @@ cask {{ . | quote }}
 {{- end }}
 BREWFILE
 {{- else if .isArch }}
-  sudo pacman -S --needed{{ range concat .packages.common .packages.arch.pacman | sortAlpha }} {{ . | quote }}{{ end }}
+  sudo pacman -S --needed{{ range concat .packages.terminal .packages.common .packages.arch.pacman | sortAlpha }} {{ . | quote }}{{ end }}
 {{- else }}
   echo 'No system package list for this platform.' >&2
 {{- end }}
 }
+{{- if not .isPersonalDevice }}
+
+install_local_tool() (
+  set -e
+  case {{ .chezmoi.arch }} in
+    amd64) arch=x86_64 ;;
+    arm64) arch=aarch64 ;;
+    *) echo "No prebuilt $1 for {{ .chezmoi.arch }}" >&2; exit 1 ;;
+  esac
+{{- if .isDarwin }}
+  target=$arch-apple-darwin
+{{- else }}
+  target=$arch-unknown-linux-musl
+{{- end }}
+  case $1 in
+    starship) asset=starship/starship/releases/download/v1.28.1/starship-$target ;;
+    bat) asset=sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-$target ;;
+    fd) asset=sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-$target ;;
+    rg) asset=BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-$target ;;
+    fzf) asset=junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-{{ .chezmoi.os }}_{{ .chezmoi.arch }} ;;
+    zoxide) asset=ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-$target ;;
+{{- if .isDarwin }}
+    eza) exec cargo install --root "$HOME/.local" --locked eza ;;
+{{- else }}
+    eza) asset=eza-community/eza/releases/download/v0.23.5/eza_$arch-unknown-linux-gnu ;;
+{{- end }}
+  esac
+
+  stage=$(mktemp -d "$HOME/.local/bin/.install.XXXXXXXX")
+  trap 'rm -rf -- "$stage"' EXIT
+  curl -fsSL "https://github.com/$asset.tar.gz" -o "$stage/tool.tar.gz"
+  member=$(tar -tzf "$stage/tool.tar.gz" | grep -E "(^|/)$1$")
+  tar -xOzf "$stage/tool.tar.gz" "$member" > "$stage/$1"
+  chmod +x "$stage/$1"
+  "$stage/$1" --version >/dev/null
+  mv "$stage/$1" "$HOME/.local/bin/$1"
+)
+
+install_terminal_tools() {
+  export PATH="$HOME/.local/bin:$PATH"
+  for package in {{ join " " .packages.terminal }}; do
+    tool=$package
+    if [ "$package" = ripgrep ]; then tool=rg; fi
+
+    if ! command -v "$tool" >/dev/null; then
+      if command -v brew >/dev/null; then
+        brew install "$package" || :
+      elif command -v apt-get >/dev/null; then
+        if [ "$package" = fd ]; then package=fd-find; fi
+        sudo -n apt-get install -y --no-install-recommends "$package" || :
+      elif command -v pacman >/dev/null; then
+        sudo -n pacman -S --needed --noconfirm "$package" || :
+      elif command -v dnf >/dev/null; then
+        if [ "$package" = fd ]; then package=fd-find; fi
+        sudo -n dnf install -y "$package" || :
+      fi
+    fi
+
+    if ! command -v "$tool" >/dev/null; then
+      case $tool in
+        bat) command -v batcat >/dev/null && ln -s "$(command -v batcat)" "$HOME/.local/bin/bat" ;;
+        fd) command -v fdfind >/dev/null && ln -s "$(command -v fdfind)" "$HOME/.local/bin/fd" ;;
+      esac
+    fi
+    if ! command -v "$tool" >/dev/null || { [ "$tool" = fzf ] && ! fzf --zsh >/dev/null 2>&1; }; then
+      install_local_tool "$tool"
+    fi
+  done
+  chezmoi apply --parent-dirs --error-on-conflict "$HOME/.config/starship.toml"
+}
+{{- end }}
