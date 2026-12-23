@@ -20,8 +20,12 @@ if (( $+commands[zoxide] )); then
     compstate[insert]=menu
     compadd -U -V directories -S / -d dirs -a dirs
   }
-  compdef -p _terminal_z_history z
-  zstyle ':completion:*:z:*' sort false
-  zstyle ':fzf-tab:complete:z:*' query-string input
-  zstyle ':fzf-tab:complete:z:*' fzf-flags --no-sort --no-multi
+
+  # Zsh expands aliases before completion. Older zoxide versions alias z to __zoxide_z.
+  _terminal_z_command=${aliases[z]:-z}
+  compdef -p _terminal_z_history "$_terminal_z_command"
+  zstyle ":completion:*:${_terminal_z_command}:*" sort false
+  zstyle ":fzf-tab:complete:${_terminal_z_command}:*" query-string input
+  zstyle ":fzf-tab:complete:${_terminal_z_command}:*" fzf-flags --no-sort --no-multi
+  unset _terminal_z_command
 fi
