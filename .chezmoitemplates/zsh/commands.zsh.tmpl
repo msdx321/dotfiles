@@ -18,8 +18,9 @@ agent-refresh() {
 }
 {{ if .isDarwin }}
 # Load the Git signing key into the macOS login agent on first local use.
+# Rex panes reach that agent through a symlink, so match the resolved path.
 if [[ -z ${SSH_CONNECTION-}${SSH_CLIENT-}${SSH_TTY-}${CODEX_SANDBOX-} &&
-      ${SSH_AUTH_SOCK-} == (|/private)/(tmp|var/run)/com.apple.launchd.*/Listeners &&
+      ${SSH_AUTH_SOCK:A} == (|/private)/(tmp|var/run)/com.apple.launchd.*/Listeners &&
       -S $SSH_AUTH_SOCK ]]; then
   if ! /usr/bin/ssh-add -T "$HOME/.ssh/id_ed25519.pub" >/dev/null 2>&1; then
     /usr/bin/ssh-add -q "$HOME/.ssh/id_ed25519"
