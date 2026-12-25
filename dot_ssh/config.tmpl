@@ -23,11 +23,9 @@ Host rooter
 {{- if .isDarwin -}}
 {{- $mpiProxy = "ProxyCommand nc -X 5 -x 127.0.0.1:5354 %h %p" -}}
 {{- end -}}
-Host mpi-gitlab
-    HostName gitlab.mpi-sws.org
-    User git-rtw
-    IdentityFile ~/.ssh/mpi_key
-    IdentitiesOnly yes
+# Commit and push on these machines with the keys in the local agent.
+Host tock-mpi malizia-mpi thor-mpi* pi?-?-mpi*
+    ForwardAgent yes
 
 Host contact-mpi
     HostName contact.mpi-sws.org
