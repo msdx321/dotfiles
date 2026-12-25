@@ -1,0 +1,25 @@
+#!/bin/sh
+# Install Rex for this account and start its server at boot. Runs on the hosts in .chezmoidata/rex.yaml.
+set -eu
+{{- if ne .chezmoi.destDir .chezmoi.homeDir }}
+umask 077
+
+# The installer and systemd use fixed paths in the login home. Keep them on the local disk,
+# so that each host has its own binary, state and units.
+link() {
+  if [ -e "$HOME/$1" ] && [ ! -L "$HOME/$1" ]; then
+    echo "$HOME/$1 is still on the shared home. Move it to $2 and link it." >&2
+    exit 1
+  fi
+  mkdir -p "$2" "$(dirname "$HOME/$1")"
+  ln -sfn "$2" "$HOME/$1"
+}
+link .local/bin {{ joinPath .chezmoi.destDir ".local/bin" | quote }}
+link .local/state/rex {{ joinPath .chezmoi.destDir ".state/rex" | quote }}
+link .config/systemd/user {{ joinPath .chezmoi.destDir ".config/systemd/user" | quote }}
+{{- end }}
+
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh -o "$installer"
+sh "$installer" --user

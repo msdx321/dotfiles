@@ -1,0 +1,8 @@
+# Hostnames that run a personal Rex server. srv-63-71 is tock.
+rex:
+  servers:
+    - rts-pi5-1
+    - rts-pi5-2
+    - rts-thor
+    - malizia
+    - srv-63-71

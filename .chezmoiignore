@@ -86,9 +86,15 @@ Library/
 {{- if ne .chezmoi.destDir .chezmoi.homeDir }}
 !.local-shell-env
 !.local/bin/vim
-!.chezmoiscripts/**
+!.chezmoiscripts/shared-home.sh
 {{- else }}
 .local-shell-env
 .local/bin/vim
-.chezmoiscripts/**
+.chezmoiscripts/shared-home.sh
+{{- end }}
+
+{{- if has .chezmoi.hostname .rex.servers }}
+!.chezmoiscripts/rex-server.sh
+{{- else }}
+.chezmoiscripts/rex-server.sh
 {{- end }}

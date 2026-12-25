@@ -19,6 +19,7 @@
 | 系统包、Zim 和 tmux 插件版本 | `.chezmoidata/packages.yaml`、`.chezmoidata/plugins.yaml` |
 | 共享家目录机器的环境变量、Vim 包装和引导文件 | `dot_local-shell-env.tmpl`、`private_dot_local/bin/executable_vim.tmpl`、`.chezmoiscripts/` |
 | 共享家目录机器的开发工具版本和安装 | `.chezmoidata/tools.yaml`、`.chezmoitemplates/setup/tools.sh.tmpl` |
+| 运行 Rex server 的主机和安装脚本 | `.chezmoidata/rex.yaml`、`.chezmoiscripts/` |
 | 部署命令和终端文件清单 | `private_dot_local/bin/executable_terminal-setup.tmpl`、`.chezmoitemplates/setup/` |
 
 `terminal-setup` 只处理 [deploy.sh](../.chezmoitemplates/setup/deploy.sh) 列出的终端、编辑器和 Git 文件，跳过 SSH 路由和密钥、Codex、VS Code 及加密文件。要同步整套配置，先用 `chezmoi diff` 检查，再运行 `chezmoi apply`。部分个人配置需要 age 密钥。
@@ -69,3 +70,17 @@ terminal-setup install
 之后用 `chezmoi update` 更新。apply 时会让家目录里的 `.profile`、`.bashrc`、`.bash_profile`、`.zshenv` 和 `.tmux.conf` 指向本机目录，内容不同的旧文件备份到 `$root/.state/backups`。`~/.vscode-server` 也会链接到 `$root/.vscode-server`。
 
 `install` 还会把 Neovim、nvm 和 Node、Rust、tree-sitter 装到 `$root/.local`。所有命令都在 `.local/bin`，需要附属文件的工具本体放在 `.local/tools`。编译 tree-sitter 需要 C 编译器。升级时修改 `.chezmoidata/tools.yaml`，更新后再运行 `terminal-setup install`。Rust 用 `rustup update` 升级。最后会应用 Neovim 配置，并按 `lazy-lock.json` 安装插件。
+
+## Rex server
+
+[rex.yaml](../.chezmoidata/rex.yaml) 列出的 Linux 主机在 `chezmoi apply` 时会用官方脚本把 Rex 装到当前用户下，并在开机时启用 `rex.socket`。Mac 通过 SSH 连接，主机写在 `private_dot_config/rex/init.lua`。
+
+Rex 不会自动更新。需要时在对应机器上重跑官方命令：
+
+```sh
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user
+```
+
+运行中的 server 会继续用旧版。`rex server stop` 会结束所有会话，下次连接时启动新版。
+
+卸载时先从 `rex.yaml` 删除主机名，再在该机器上运行 `rex server uninstall`。共享家目录的机器把二进制、状态和 systemd 用户 unit 都链接到本机目录，互不影响。
