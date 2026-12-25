@@ -81,6 +81,6 @@ Rex 不会自动更新。需要时在对应机器上重跑官方命令：
 curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user
 ```
 
-运行中的 server 会继续用旧版。`rex server stop` 会结束所有会话，下次连接时启动新版。
+运行中的 server 会继续用旧版。`rex server stop` 会结束其中运行的程序，下次连接时启动新版并恢复会话。
 
 卸载时先从 `rex.yaml` 删除主机名，再在该机器上运行 `rex server uninstall`。共享家目录的机器把二进制、状态和 systemd 用户 unit 都链接到本机目录，互不影响。
