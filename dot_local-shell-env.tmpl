@@ -27,8 +27,4 @@ for _local_dir in "$ZDOTDIR/.local/node/bin" "$ZDOTDIR/.local/bin"; do
     esac
 done
 unset _local_dir
-case ":${PATH-}:" in
-    *:"$HOME/.bin":*) ;;
-    *) PATH="$PATH:$HOME/.bin" ;;
-esac
 export PATH
