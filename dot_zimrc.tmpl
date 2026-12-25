@@ -2,7 +2,6 @@
 zmodule zsh-users/zsh-completions --fpath src --cmd '_terminal_compinit'
 zmodule ohmyzsh/ohmyzsh --root lib --source directories.zsh
 zmodule ohmyzsh/ohmyzsh --root lib --source history.zsh
-zmodule ohmyzsh/ohmyzsh --root lib --source git.zsh
 {{- if .isDarwin }}
 zmodule ohmyzsh/ohmyzsh --root plugins/brew --if-command brew
 {{- end }}
@@ -17,7 +16,6 @@ zmodule Aloxaf/fzf-tab --if '[[ -t 0 && -t 1 ]] && (( $+commands[fzf] ))' \
 zmodule MohamedElashri/eza-zsh --if-command eza
 zmodule davidde/git
 zmodule hlissner/zsh-autopair
-zmodule ntnyq/omz-plugin-pnpm --if-command pnpm --source pnpm.plugin.zsh
 {{- if or .hasDesktop .isDarwin }}
 zmodule mattmc3/zsh-safe-rm --use git
 {{- end }}
