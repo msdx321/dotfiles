@@ -1,22 +1,19 @@
-{{- $tools := joinPath (dir .chezmoi.destDir) "tools" -}}
+# Commands go in .local/bin. Tools that need their own tree live in .local/tools.
 # Rerunning installs only what is missing or differs from .chezmoidata/tools.yaml.
 install_shared_home_tools() {
-  tools={{ $tools | quote }}
+  tools={{ joinPath .chezmoi.destDir ".local/tools" | quote }}
   export CARGO_HOME="$tools/cargo" RUSTUP_HOME="$tools/rustup" NVM_DIR="$tools/nvm"
   mkdir -p "$tools"
+  stage=$(mktemp -d "$tools/.install.XXXXXXXX")
+  trap 'rm -rf -- "$stage"' EXIT
 
-  if ! "$bin/nvim" --version 2>/dev/null | grep -qx 'NVIM v{{ .tools.neovim }}'; then
-    stage=$(mktemp -d "$tools/.install.XXXXXXXX")
-    trap 'rm -rf -- "$stage"' EXIT
+  if ! "$tools/neovim/bin/nvim" --version 2>/dev/null | grep -qx 'NVIM v{{ .tools.neovim }}'; then
     curl -fsSL https://github.com/neovim/neovim/releases/download/v{{ .tools.neovim }}/nvim-linux-{{ if eq .chezmoi.arch "amd64" }}x86_64{{ else }}{{ .chezmoi.arch }}{{ end }}.tar.gz -o "$stage/nvim.tar.gz"
     mkdir "$stage/neovim"
     tar -xzf "$stage/nvim.tar.gz" -C "$stage/neovim" --strip-components=1
     "$stage/neovim/bin/nvim" --version >/dev/null
     rm -rf "$tools/neovim"
     mv "$stage/neovim" "$tools/neovim"
-    rm -rf "$stage"
-    trap - EXIT
-    ln -sfn "$tools/neovim/bin/nvim" "$bin/nvim"
   fi
 
   if [ ! -d "$NVM_DIR/.git" ]; then
@@ -29,26 +26,28 @@ install_shared_home_tools() {
   if [ ! -x "$node/bin/node" ]; then
     bash -c '. "$NVM_DIR/nvm.sh" --no-use && nvm install {{ .tools.node }} && nvm alias default {{ .tools.node }}'
   fi
-  ln -sfn "$node" {{ joinPath .chezmoi.destDir ".local/node" | quote }}
 
   if [ ! -x "$CARGO_HOME/bin/cargo" ]; then
     curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
   fi
 
+  ln -sfn "$tools/neovim/bin/nvim" "$bin/nvim"
+  ln -sf "$node"/bin/* "$CARGO_HOME"/bin/* "$bin/"
+  # npm install -g puts its commands here, so this stays in PATH.
+  ln -sfn "$node" {{ joinPath .chezmoi.destDir ".local/node" | quote }}
+
   # The prebuilt CLI may need a newer glibc than Debian stable has.
   if ! "$bin/tree-sitter" --version 2>/dev/null | grep -qwF 'tree-sitter {{ .tools.treeSitter }}'; then
-    "$CARGO_HOME/bin/cargo" install --locked --version {{ .tools.treeSitter }} --root "$tools/tree-sitter" tree-sitter-cli
-    ln -sfn "$tools/tree-sitter/bin/tree-sitter" "$bin/tree-sitter"
+    "$bin/cargo" install --locked --force --version {{ .tools.treeSitter }} --root {{ joinPath .chezmoi.destDir ".local" | quote }} tree-sitter-cli
   fi
 
-  if [ ! -d "$tools/fasd/.git" ]; then
-    git clone --quiet https://github.com/clvv/fasd.git "$tools/fasd"
+  if [ ! -x "$bin/fasd" ]; then
+    curl -fsSL https://raw.githubusercontent.com/clvv/fasd/{{ .tools.fasd }}/fasd -o "$stage/fasd"
+    chmod +x "$stage/fasd"
+    mv -f "$stage/fasd" "$bin/fasd"
   fi
-  if [ "$(git -C "$tools/fasd" rev-parse HEAD)" != {{ .tools.fasd }} ]; then
-    git -C "$tools/fasd" fetch --quiet origin
-    git -C "$tools/fasd" checkout --quiet --detach {{ .tools.fasd }}
-  fi
-  ln -sfn "$tools/fasd/fasd" "$bin/fasd"
+  rm -rf "$stage"
+  trap - EXIT
 
   # Both files choose their editor by looking for nvim.
   chezmoi apply --parent-dirs --error-on-conflict {{ joinPath .chezmoi.destDir ".zshenv" | quote }} {{ joinPath .chezmoi.destDir ".gitconfig" | quote }}

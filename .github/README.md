@@ -68,4 +68,4 @@ terminal-setup install
 
 之后用 `chezmoi update` 更新。apply 时会让家目录里的 `.profile`、`.bashrc`、`.bash_profile`、`.zshenv` 和 `.tmux.conf` 指向本机目录，内容不同的旧文件备份到 `$root/.state/backups`。
 
-`install` 还会把 Neovim、nvm 和 Node、Rust、tree-sitter、fasd 装到 `/local/$USER/tools`，并链接到 `$root/.local/bin` 或 `$root/.local/node`。编译 tree-sitter 需要 C 编译器。升级时修改 `.chezmoidata/tools.yaml`，更新后再运行 `terminal-setup install`。Rust 用 `rustup update` 升级。
+`install` 还会把 Neovim、nvm 和 Node、Rust、tree-sitter、fasd 装到 `$root/.local`。所有命令都在 `.local/bin`，需要附属文件的工具本体放在 `.local/tools`。编译 tree-sitter 需要 C 编译器。升级时修改 `.chezmoidata/tools.yaml`，更新后再运行 `terminal-setup install`。Rust 用 `rustup update` 升级。

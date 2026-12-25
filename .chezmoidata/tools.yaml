@@ -1,4 +1,4 @@
-# Installed under /local by terminal-setup on machines with a shared home.
+# Installed by terminal-setup on machines with a shared home.
 tools:
   neovim: '0.12.3'
   nvm: '0.40.5'
