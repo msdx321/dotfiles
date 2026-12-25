@@ -11,7 +11,13 @@ return {
         local package_name = packages[name]
         local uses_mason = type(server) ~= "table" or server.mason ~= false
         if uses_mason and package_name and not registry.is_installed(package_name) then
-          opts.servers[name] = false
+          -- Use a copy from PATH when there is one.
+          local cmd = type(server) == "table" and server.cmd or (vim.lsp.config[name] or {}).cmd
+          if type(cmd) == "table" and vim.fn.executable(cmd[1]) == 1 then
+            opts.servers[name] = vim.tbl_extend("force", type(server) == "table" and server or {}, { mason = false })
+          else
+            opts.servers[name] = false
+          end
         end
       end
     end,
