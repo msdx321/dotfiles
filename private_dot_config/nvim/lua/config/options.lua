@@ -6,3 +6,4 @@ vim.g.autoformat = false
 vim.opt.autoindent = true
 vim.opt.pumblend = 0
 vim.opt.relativenumber = false
+vim.opt.wrap = true
