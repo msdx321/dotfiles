@@ -41,11 +41,6 @@ install_shared_home_tools() {
     "$bin/cargo" install --locked --force --version {{ .tools.treeSitter }} --root {{ joinPath .chezmoi.destDir ".local" | quote }} tree-sitter-cli
   fi
 
-  if [ ! -x "$bin/fasd" ]; then
-    curl -fsSL https://raw.githubusercontent.com/clvv/fasd/{{ .tools.fasd }}/fasd -o "$stage/fasd"
-    chmod +x "$stage/fasd"
-    mv -f "$stage/fasd" "$bin/fasd"
-  fi
   rm -rf "$stage"
   trap - EXIT
 
