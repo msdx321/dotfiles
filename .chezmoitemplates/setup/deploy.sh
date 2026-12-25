@@ -1,6 +1,7 @@
 # Intersect this scope with the live platform and application filters in .chezmoiignore.
 deploy() {
   action=$1
+  dest={{ .chezmoi.destDir | quote }}
   managed=$(chezmoi managed --include files --exclude encrypted)
   set --
   while IFS= read -r file; do
@@ -11,7 +12,7 @@ deploy() {
       .config/nvim/*|.config/lazygit/*|\
       .config/ghostty/*|.config/alacritty/*|\
       'Library/Application Support/lazygit/'*|'Library/Application Support/com.mitchellh.ghostty/'*)
-        set -- "$@" "$HOME/$file" ;;
+        set -- "$@" "$dest/$file" ;;
     esac
   done <<FILES
 $managed
@@ -23,7 +24,7 @@ FILES
     exit 1
   fi
   chezmoi "$action" --parent-dirs --error-on-conflict -- "$@"
-  if [ "$action" = apply ] && [ -s "$HOME/.zim/zimfw.zsh" ]; then
-    exec "$HOME/.local/bin/terminal-setup" build
+  if [ "$action" = apply ] && [ -s "$dest/.zim/zimfw.zsh" ]; then
+    exec "$dest/.local/bin/terminal-setup" build
   fi
 }

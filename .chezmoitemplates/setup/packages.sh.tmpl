@@ -18,6 +18,8 @@ BREWFILE
 }
 {{- if not .isPersonalDevice }}
 
+bin={{ joinPath .chezmoi.destDir ".local/bin" | quote }}
+
 install_local_tool() (
   set -e
   case {{ .chezmoi.arch }} in
@@ -38,24 +40,24 @@ install_local_tool() (
     fzf) asset=junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-{{ .chezmoi.os }}_{{ .chezmoi.arch }} ;;
     zoxide) asset=ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-$target ;;
 {{- if .isDarwin }}
-    eza) exec cargo install --root "$HOME/.local" --locked eza ;;
+    eza) exec cargo install --root "${bin%/bin}" --locked eza ;;
 {{- else }}
     eza) asset=eza-community/eza/releases/download/v0.23.5/eza_$arch-unknown-linux-gnu ;;
 {{- end }}
   esac
 
-  stage=$(mktemp -d "$HOME/.local/bin/.install.XXXXXXXX")
+  stage=$(mktemp -d "$bin/.install.XXXXXXXX")
   trap 'rm -rf -- "$stage"' EXIT
   curl -fsSL "https://github.com/$asset.tar.gz" -o "$stage/tool.tar.gz"
   member=$(tar -tzf "$stage/tool.tar.gz" | grep -E "(^|/)$1$")
   tar -xOzf "$stage/tool.tar.gz" "$member" > "$stage/$1"
   chmod +x "$stage/$1"
   "$stage/$1" --version >/dev/null
-  mv "$stage/$1" "$HOME/.local/bin/$1"
+  mv "$stage/$1" "$bin/$1"
 )
 
 install_terminal_tools() {
-  export PATH="$HOME/.local/bin:$PATH"
+  export PATH="$bin:$PATH"
   for package in {{ join " " .packages.terminal }}; do
     tool=$package
     if [ "$package" = ripgrep ]; then tool=rg; fi
@@ -76,14 +78,14 @@ install_terminal_tools() {
 
     if ! command -v "$tool" >/dev/null; then
       case $tool in
-        bat) command -v batcat >/dev/null && ln -s "$(command -v batcat)" "$HOME/.local/bin/bat" ;;
-        fd) command -v fdfind >/dev/null && ln -s "$(command -v fdfind)" "$HOME/.local/bin/fd" ;;
+        bat) command -v batcat >/dev/null && ln -s "$(command -v batcat)" "$bin/bat" ;;
+        fd) command -v fdfind >/dev/null && ln -s "$(command -v fdfind)" "$bin/fd" ;;
       esac
     fi
     if ! command -v "$tool" >/dev/null || { [ "$tool" = fzf ] && ! fzf --zsh >/dev/null 2>&1; }; then
       install_local_tool "$tool"
     fi
   done
-  chezmoi apply --parent-dirs --error-on-conflict "$HOME/.config/starship.toml"
+  chezmoi apply --parent-dirs --error-on-conflict {{ joinPath .chezmoi.destDir ".config/starship.toml" | quote }}
 }
 {{- end }}

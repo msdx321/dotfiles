@@ -18,9 +18,16 @@ unbind -n MouseDown3Pane
 # Set base index for windows and panes
 set -g base-index 1
 set -g pane-base-index 1
+{{- if eq .chezmoi.destDir .chezmoi.homeDir }}
 
 # An empty default-command starts the user's login shell.
 set -g default-shell "${SHELL}"
+{{- else }}
+
+# Start Zsh directly even when sshd ran the tmux command through Bash.
+set -g default-shell {{ or (lookPath "zsh") "${SHELL}" | quote }}
+set-environment -gF SHELL "#{default-shell}"
+{{- end }}
 set -g default-command ""
 set -s default-terminal "tmux-256color"
 
@@ -45,8 +52,8 @@ bind '"' split-window -v -c "#{pane_current_path}"
 bind b last-window
 bind C-p previous-window
 bind C-n next-window
-bind r source-file ~/.tmux.conf \; display-message "Config reloaded"
-bind R source-file ~/.tmux.conf \; display-message "Config reloaded"
+bind r source-file {{ joinPath .chezmoi.destDir ".tmux.conf" | quote }} \; display-message "Config reloaded"
+bind R source-file {{ joinPath .chezmoi.destDir ".tmux.conf" | quote }} \; display-message "Config reloaded"
 
 # Enable TrueColor
 set -s terminal-overrides[1] 'xterm-256color:RGB'
@@ -78,7 +85,10 @@ set -g destroy-unattached off
 # ---------------------
 
 # Continuum needs the save script registered by resurrect.
-run-shell 'cd "$HOME/.tmux/plugins" 2>/dev/null || exit 0
+{{- if ne .chezmoi.destDir .chezmoi.homeDir }}
+set -g @resurrect-dir {{ joinPath .chezmoi.destDir ".tmux/resurrect" | quote }}
+{{- end }}
+run-shell 'cd {{ joinPath .chezmoi.destDir ".tmux/plugins" | quote }} 2>/dev/null || exit 0
     [ -x tmux-resurrect/resurrect.tmux ] || exit 0
     tmux-resurrect/resurrect.tmux || exit 1
     if [ -x tmux-continuum/continuum.tmux ]; then tmux-continuum/continuum.tmux; fi'

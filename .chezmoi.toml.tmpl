@@ -1,4 +1,8 @@
 encryption = "age"
+{{- if ne .chezmoi.destDir .chezmoi.homeDir }}
+destDir = {{ .chezmoi.destDir | quote }}
+umask = 0o077
+{{- end }}
 
 {{ $osid := .chezmoi.os }}
 {{- if hasKey .chezmoi.osRelease "id" -}}

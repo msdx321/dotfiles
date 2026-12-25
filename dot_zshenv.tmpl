@@ -1,9 +1,9 @@
-[[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+[[ -r "${CARGO_HOME:-$HOME/.cargo}/env" ]] && source "${CARGO_HOME:-$HOME/.cargo}/env"
 
 export GOPATH="${GOPATH:-$HOME/Workspace/go-lang}"
 
 typeset -U path
-path=("$HOME/.local/bin" "$HOME/.bun/bin" "${path[@]}")
+path=({{ joinPath .chezmoi.destDir ".local/bin" | quote }} {{ joinPath .chezmoi.destDir ".bun/bin" | quote }} "${path[@]}")
 
 {{ if lookPath "nvim" -}}
 export EDITOR="${EDITOR:-nvim}"
@@ -18,7 +18,7 @@ if [[ -z ${SSH_CONNECTION-}${SSH_CLIENT-}${SSH_TTY-} &&
 {{- else }}
       ! -v SSH_AUTH_SOCK && -n ${XDG_RUNTIME_DIR-} && -S $XDG_RUNTIME_DIR/ssh-agent.socket ]]; then
 {{- end }}
-  if _login_agent_sock=$("$HOME/.local/bin/git-ssh-sign" --discover-socket 2>/dev/null); then
+  if _login_agent_sock=$({{ joinPath .chezmoi.destDir ".local/bin/git-ssh-sign" | quote }} --discover-socket 2>/dev/null); then
     export SSH_AUTH_SOCK=$_login_agent_sock
   fi
   unset _login_agent_sock

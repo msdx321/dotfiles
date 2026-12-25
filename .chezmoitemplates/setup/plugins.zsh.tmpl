@@ -1,6 +1,7 @@
 set -e
 umask 077
-ZIM_HOME=$HOME/.zim
+ZIM_HOME={{ joinPath .chezmoi.destDir ".zim" | quote }}
+tmux_plugins={{ joinPath .chezmoi.destDir ".tmux/plugins" | quote }}
 zstyle ':zim' disable-version-check yes
 zstyle ':zim:zmodule' use degit
 
@@ -11,8 +12,8 @@ if [[ ! -s ${ZIM_CONFIG_FILE:-${ZDOTDIR:-$HOME}/.zimrc} ]]; then
 fi
 
 if [[ $1 == install ]]; then
-  mkdir -p "$HOME/.tmux/plugins" "$ZIM_HOME"
-  stage=$(mktemp -d "$HOME/.tmux/plugins/.install.XXXXXXXX")
+  mkdir -p "$tmux_plugins" "$ZIM_HOME"
+  stage=$(mktemp -d "$tmux_plugins/.install.XXXXXXXX")
   trap 'command rm -rf -- "$stage"' EXIT
 
   # Only expose complete checkouts to a running tmux server.
@@ -22,7 +23,7 @@ if [[ $1 == install ]]; then
 {{- end }}
   )
   for repo commit in $plugins; do
-    dir=$HOME/.tmux/plugins/$repo
+    dir=$tmux_plugins/$repo
     if [[ ! -e $dir ]]; then
       git clone --quiet --no-checkout "https://github.com/tmux-plugins/$repo.git" "$stage/$repo"
       git -C "$stage/$repo" checkout --quiet --detach "$commit"

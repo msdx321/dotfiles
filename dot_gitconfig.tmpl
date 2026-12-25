@@ -10,7 +10,7 @@
 {{- else }}
 	editor = vim
 {{- end }}
-	excludesfile = ~/.gitignore_global
+	excludesfile = {{ joinPath .chezmoi.destDir ".gitignore_global" | quote }}
 {{- if and .isArch (not .hasDesktop) }}
 [credential]
 	helper = cache
@@ -24,8 +24,8 @@
 [gpg]
 	format = ssh
 [gpg "ssh"]
-	program = {{ joinPath .chezmoi.homeDir ".local/bin/git-ssh-sign" | quote }}
-	allowedSignersFile = ~/.config/git/allowed_signers
+	program = {{ joinPath .chezmoi.destDir ".local/bin/git-ssh-sign" | quote }}
+	allowedSignersFile = {{ joinPath .chezmoi.destDir ".config/git/allowed_signers" | quote }}
 {{- end }}
 [push]
 	autoSetupRemote = true

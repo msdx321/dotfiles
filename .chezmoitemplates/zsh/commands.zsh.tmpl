@@ -6,7 +6,7 @@ fi
 
 agent-refresh() {
   local sock
-  sock=$("$HOME/.local/bin/git-ssh-sign" --print-socket) || return
+  sock=$({{ joinPath .chezmoi.destDir ".local/bin/git-ssh-sign" | quote }} --print-socket) || return
   export SSH_AUTH_SOCK=$sock
 }
 {{ if .isDarwin }}
