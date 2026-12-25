@@ -78,3 +78,14 @@ Library/
 {{- else }}
 .config/starship.toml
 {{- end }}
+
+{{- /* Per-host environment for machines that share a home directory. */}}
+{{- if ne .chezmoi.destDir .chezmoi.homeDir }}
+!.local-shell-env
+!.local/bin/vim
+!.chezmoiscripts/**
+{{- else }}
+.local-shell-env
+.local/bin/vim
+.chezmoiscripts/**
+{{- end }}

@@ -1,0 +1,32 @@
+# Machines with a shared home keep per-host files under {{ .chezmoi.destDir }}.
+# Bash and Zsh both source this file, including for SSH commands.
+export LOCAL_ROOT={{ dir .chezmoi.destDir | quote }}
+export ZDOTDIR={{ .chezmoi.destDir | quote }}
+export XDG_CONFIG_HOME="$ZDOTDIR/.config"
+export XDG_CACHE_HOME="$ZDOTDIR/.cache"
+export XDG_DATA_HOME="$ZDOTDIR/.local/share"
+export XDG_STATE_HOME="$ZDOTDIR/.state"
+export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship.toml"
+export STARSHIP_CACHE="$XDG_CACHE_HOME/starship"
+export TMPDIR="$ZDOTDIR/tmp"
+export TMUX_TMPDIR="$TMPDIR"
+export GIT_CONFIG_GLOBAL="$ZDOTDIR/.gitconfig"
+export CODEX_HOME="$ZDOTDIR/.codex"
+export CODEX_SQLITE_HOME="$XDG_STATE_HOME/codex/sqlite"
+export CARGO_HOME="$LOCAL_ROOT/tools/cargo"
+export RUSTUP_HOME="$LOCAL_ROOT/tools/rustup"
+export NVM_DIR="$LOCAL_ROOT/tools/nvm"
+export GOPATH="$LOCAL_ROOT/tools/go"
+export npm_config_cache="$XDG_CACHE_HOME/npm"
+for _local_dir in "$CARGO_HOME/bin" "$ZDOTDIR/.local/node/bin" "$ZDOTDIR/.local/bin"; do
+    case ":${PATH-}:" in
+        *:"$_local_dir":*) ;;
+        *) PATH="$_local_dir${PATH:+:$PATH}" ;;
+    esac
+done
+unset _local_dir
+case ":${PATH-}:" in
+    *:"$HOME/.bin":*) ;;
+    *) PATH="$PATH:$HOME/.bin" ;;
+esac
+export PATH

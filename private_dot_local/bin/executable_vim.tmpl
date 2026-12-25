@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/vim -u {{ joinPath .chezmoi.destDir ".vimrc" | quote }} -i {{ joinPath .chezmoi.destDir ".state/vim/viminfo" | quote }} "$@"

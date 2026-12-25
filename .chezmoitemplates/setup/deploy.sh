@@ -8,6 +8,7 @@ deploy() {
     case "$file" in
       .zshenv|.zprofile|.zshrc|.zimrc|.tmux.conf|.vimrc|.config/starship.toml|\
       .gitconfig|.gitignore_global|.config/git/allowed_signers|\
+      .local-shell-env|.local/bin/vim|\
       .local/bin/git-ssh-sign|.local/bin/terminal-setup|\
       .config/nvim/*|.config/lazygit/*|\
       .config/ghostty/*|.config/alacritty/*|\

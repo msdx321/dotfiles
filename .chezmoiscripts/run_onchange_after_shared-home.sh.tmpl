@@ -1,0 +1,68 @@
+{{- if ne .chezmoi.destDir .chezmoi.homeDir -}}
+{{- $dest := .chezmoi.destDir -}}
+#!/bin/sh
+# Point the shared home's startup files at the per-host files in {{ $dest }}.
+set -eu
+umask 077
+dest={{ $dest | quote }}
+mkdir -p "$dest/tmp" "$dest/.cache" "$dest/.state/zsh" "$dest/.state/bash" \
+  "$dest/.state/vim" "$dest/.state/codex/sqlite" "$dest/.state/backups"
+
+# Replace a file only when its content differs, and keep the old copy.
+put() {
+  file=$HOME/$1
+  stage=$(mktemp "$file.XXXXXXXX")
+  cat > "$stage"
+  if cmp -s "$stage" "$file"; then
+    rm -f "$stage"
+    return
+  fi
+  if [ -e "$file" ]; then
+    cp -p "$file" "$dest/.state/backups/$1.$(date +%Y%m%dT%H%M%S)"
+  fi
+  mv -f "$stage" "$file"
+}
+
+put .profile <<'FILE'
+if [ -O {{ $dest }}/.local-shell-env ] && [ -r {{ $dest }}/.local-shell-env ]; then
+    . {{ $dest }}/.local-shell-env
+fi
+FILE
+
+put .bashrc <<'FILE'
+# SSH commands need the same toolchain as a login shell.
+if [ -O {{ $dest }}/.local-shell-env ] && [ -r {{ $dest }}/.local-shell-env ]; then
+    . {{ $dest }}/.local-shell-env
+fi
+case $- in
+    *i*) ;;
+    *) return ;;
+esac
+if [ -n "${XDG_STATE_HOME:-}" ] && [ -d "$XDG_STATE_HOME/bash" ]; then
+    HISTFILE="$XDG_STATE_HOME/bash/history"
+fi
+FILE
+
+put .bash_profile <<'FILE'
+. "$HOME/.bashrc"
+if [[ $- == *i* && -t 0 && -t 1 && -z ${SSH_ORIGINAL_COMMAND:-} &&
+      -z ${BASH_EXECUTION_STRING:-} && -z ${BITEYE_NO_AUTO_ZSH:-} &&
+      ${ZDOTDIR:-} == {{ $dest }} && -O $ZDOTDIR/.zshrc && -r $ZDOTDIR/.zshrc && -r $ZDOTDIR/.zshenv ]] &&
+      command -v zsh >/dev/null; then
+    SHELL=$(command -v zsh)
+    export SHELL
+    exec "$SHELL" -l
+fi
+FILE
+
+put .zshenv <<'FILE'
+if [[ -O {{ $dest }}/.local-shell-env && -r {{ $dest }}/.local-shell-env ]]; then
+    source {{ $dest }}/.local-shell-env
+    [[ ! -r "$ZDOTDIR/.zshenv" ]] || source "$ZDOTDIR/.zshenv"
+fi
+FILE
+
+put .tmux.conf <<'FILE'
+if-shell 'test -O {{ $dest }}/.tmux.conf' 'source-file -q {{ $dest }}/.tmux.conf'
+FILE
+{{ end -}}

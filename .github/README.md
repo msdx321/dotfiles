@@ -17,6 +17,7 @@
 | Windows 的 PowerShell 7 和 git 别名 | `private_Documents/PowerShell/`、`.chezmoiexternal.toml` |
 | 平台判断和文件范围 | `.chezmoi.toml.tmpl`、`.chezmoiignore` |
 | 系统包、Zim 和 tmux 插件版本 | `.chezmoidata/packages.yaml`、`.chezmoidata/plugins.yaml` |
+| 共享家目录机器的环境变量、Vim 包装和引导文件 | `dot_local-shell-env.tmpl`、`private_dot_local/bin/executable_vim.tmpl`、`.chezmoiscripts/` |
 | 部署命令和终端文件清单 | `private_dot_local/bin/executable_terminal-setup.tmpl`、`.chezmoitemplates/setup/` |
 
 `terminal-setup` 只处理 [deploy.sh](../.chezmoitemplates/setup/deploy.sh) 列出的终端、编辑器和 Git 文件，跳过 SSH 路由和密钥、Codex、VS Code 及加密文件。要同步整套配置，先用 `chezmoi diff` 检查，再运行 `chezmoi apply`。部分个人配置需要 age 密钥。
@@ -49,3 +50,19 @@ Windows 直接使用 chezmoi，不部署此脚本。先用 winget 安装 chezmoi
 - `editor` 仅用于已装 Neovim 的个人设备。先检查 `lazy-lock.json`，插件版本一致时直接返回。
 
 设备身份和桌面标志在初始化时写入本机配置。需要调整时，用 `chezmoi edit-config` 修改 `[data]` 下的 `isPersonalDevice` 或 `hasDesktop`，然后重新部署 `terminal-setup` 并预览差异。
+
+## 共享家目录的远程机器
+
+malizia、tock 这类机器的家目录在 NFS 上，配置和工具放在各自的 `/local/$USER/home`。首次部署在目标机器上运行：
+
+```sh
+umask 077
+root=/local/$USER/home
+mkdir -p "$root"
+export XDG_CONFIG_HOME="$root/.config" XDG_DATA_HOME="$root/.local/share" XDG_CACHE_HOME="$root/.cache"
+sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$root/.local/bin" init --apply --destination "$root" msdx321
+. "$root/.local-shell-env"
+terminal-setup install
+```
+
+之后用 `chezmoi update` 更新。apply 时会让家目录里的 `.profile`、`.bashrc`、`.bash_profile`、`.zshenv` 和 `.tmux.conf` 指向本机目录，内容不同的旧文件备份到 `$root/.state/backups`。
