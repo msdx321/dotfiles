@@ -64,6 +64,9 @@ Library/
 {{- if not (lookPath "nvim") }}
 .config/nvim
 {{- end }}
+{{- if not (or (lookPath "zed") (lookPath "zeditor") (stat "/Applications/Zed.app")) }}
+.config/zed
+{{- end }}
 {{- end }}
 
 {{- if lookPath "starship" }}

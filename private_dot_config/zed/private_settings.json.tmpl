@@ -1,0 +1,41 @@
+{
+{{- if and .isDarwin (eq .chezmoi.hostname "mbk-24-0346") }}
+  "session": {
+    "trust_all_worktrees": true
+  },
+{{- end }}
+  "theme": "Tomorrow Night Eighties",
+  "icon_theme": "Seti Icon Theme",
+  "ui_font_size": 16,
+  "buffer_font_family": "CaskaydiaCove NF",
+  "buffer_font_fallbacks": ["Consolas", "Courier New", "monospace"],
+  "buffer_font_size": 15,
+  "minimap": { "show": "always" },
+  "project_panel": { "dock": "left" },
+  "git_panel": { "dock": "left" },
+  "agent": { "dock": "right" },
+  "tabs": { "file_icons": true },
+  "base_keymap": "VSCode",
+  "vim_mode": true,
+  "restore_on_startup": "empty_tab",
+  "on_new_window": "empty_tab",
+  "autosave": "on_focus_change",
+  "soft_wrap": "bounded",
+  "show_wrap_guides": false,
+  "format_on_save": "off",
+  "remove_trailing_whitespace_on_save": false,
+  "ensure_final_newline_on_save": false,
+  "show_edit_predictions": false,
+  "auto_install_extensions": {
+    "csharp": true,
+    "html": true,
+    "latex": true,
+    "rainbow-csv": true,
+    "seti-icons": true
+  },
+  "languages": {
+    "Rust": { "format_on_save": "on" },
+    "HTML": { "formatter": "language_server" },
+    "JavaScript": { "formatter": "language_server" }
+  }
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "label": "LaTeX: Open PDF for $ZED_STEM",
+    "command": "{{ if .isDarwin }}open{{ else }}xdg-open{{ end }}",
+    "args": ["$ZED_DIRNAME/$ZED_STEM.pdf"]
+  },
+  {
+    "label": "Markdown: Export $ZED_FILENAME to PDF",
+    "command": "pandoc",
+    "args": ["$ZED_FILE", "--pdf-engine=xelatex", "-o", "$ZED_DIRNAME/$ZED_STEM.pdf"],
+    "cwd": "$ZED_DIRNAME"
+  },
+  {
+    "label": "marimo: Edit $ZED_FILENAME",
+    "command": "uv",
+    "args": ["run", "--no-sync", "marimo", "edit", "$ZED_FILE"],
+    "cwd": "$ZED_DIRNAME"
+  }
+]
