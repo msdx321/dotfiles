@@ -11,6 +11,8 @@ export TMPDIR="$ZDOTDIR/tmp"
 export TMUX_TMPDIR="$TMPDIR"
 export GIT_CONFIG_GLOBAL="$ZDOTDIR/.gitconfig"
 export CODEX_HOME="$ZDOTDIR/.codex"
+# Otherwise Codex updates install to the shared home and edit its .zshrc.
+export CODEX_INSTALL_DIR="$ZDOTDIR/.local/bin"
 export CODEX_SQLITE_HOME="$XDG_STATE_HOME/codex/sqlite"
 export CARGO_HOME="$ZDOTDIR/.local/tools/cargo"
 export CARGO_INSTALL_ROOT="$ZDOTDIR/.local"
@@ -19,7 +21,6 @@ export NVM_DIR="$ZDOTDIR/.local/tools/nvm"
 export GOPATH="$ZDOTDIR/.local/tools/go"
 export GOBIN="$ZDOTDIR/.local/bin"
 export npm_config_cache="$XDG_CACHE_HOME/npm"
-export _FASD_DATA="$XDG_CACHE_HOME/fasd/data"
 for _local_dir in "$ZDOTDIR/.local/node/bin" "$ZDOTDIR/.local/bin"; do
     case ":${PATH-}:" in
         *:"$_local_dir":*) ;;

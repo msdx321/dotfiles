@@ -5,8 +5,15 @@
 set -eu
 umask 077
 dest={{ $dest | quote }}
-mkdir -p "$dest/tmp" "$dest/.cache/fasd" "$dest/.state/zsh" "$dest/.state/bash" \
+mkdir -p "$dest/tmp" "$dest/.cache" "$dest/.vscode-server" "$dest/.state/zsh" "$dest/.state/bash" \
   "$dest/.state/vim" "$dest/.state/codex/sqlite" "$dest/.state/backups"
+
+# VS Code installs its server in the login home. Keep it on the local disk.
+if [ -L "$HOME/.vscode-server" ] || [ ! -e "$HOME/.vscode-server" ]; then
+  ln -sfn "$dest/.vscode-server" "$HOME/.vscode-server"
+else
+  echo "$HOME/.vscode-server is still on the shared home. Move it to $dest and link it." >&2
+fi
 
 # Replace a file only when its content differs, and keep the old copy.
 put() {
