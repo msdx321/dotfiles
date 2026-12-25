@@ -23,3 +23,10 @@ if [[ -z ${SSH_CONNECTION-}${SSH_CLIENT-}${SSH_TTY-} &&
   fi
   unset _login_agent_sock
 fi
+
+# Use SSH for MPI GitLab only when an agent is available.
+if [[ -S ${SSH_AUTH_SOCK-} ]]; then
+  export GIT_CONFIG_COUNT=1
+  export GIT_CONFIG_KEY_0=url.git-rts@gitlab.mpi-sws.org:.insteadOf
+  export GIT_CONFIG_VALUE_0=https://gitlab.mpi-sws.org/
+fi
