@@ -18,6 +18,7 @@ export RUSTUP_HOME="$LOCAL_ROOT/tools/rustup"
 export NVM_DIR="$LOCAL_ROOT/tools/nvm"
 export GOPATH="$LOCAL_ROOT/tools/go"
 export npm_config_cache="$XDG_CACHE_HOME/npm"
+export _FASD_DATA="$XDG_CACHE_HOME/fasd/data"
 for _local_dir in "$CARGO_HOME/bin" "$ZDOTDIR/.local/node/bin" "$ZDOTDIR/.local/bin"; do
     case ":${PATH-}:" in
         *:"$_local_dir":*) ;;

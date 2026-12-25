@@ -1,0 +1,7 @@
+# Installed under /local by terminal-setup on machines with a shared home.
+tools:
+  neovim: '0.12.3'
+  nvm: '0.40.5'
+  node: '24.18.0'
+  treeSitter: '0.26.10'
+  fasd: '90b531a5daaa545c74c7d98974b54cbdb92659fc'

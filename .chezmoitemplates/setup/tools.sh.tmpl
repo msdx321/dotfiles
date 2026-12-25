@@ -1,0 +1,55 @@
+{{- $tools := joinPath (dir .chezmoi.destDir) "tools" -}}
+# Rerunning installs only what is missing or differs from .chezmoidata/tools.yaml.
+install_shared_home_tools() {
+  tools={{ $tools | quote }}
+  export CARGO_HOME="$tools/cargo" RUSTUP_HOME="$tools/rustup" NVM_DIR="$tools/nvm"
+  mkdir -p "$tools"
+
+  if ! "$bin/nvim" --version 2>/dev/null | grep -qx 'NVIM v{{ .tools.neovim }}'; then
+    stage=$(mktemp -d "$tools/.install.XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    curl -fsSL https://github.com/neovim/neovim/releases/download/v{{ .tools.neovim }}/nvim-linux-{{ if eq .chezmoi.arch "amd64" }}x86_64{{ else }}{{ .chezmoi.arch }}{{ end }}.tar.gz -o "$stage/nvim.tar.gz"
+    mkdir "$stage/neovim"
+    tar -xzf "$stage/nvim.tar.gz" -C "$stage/neovim" --strip-components=1
+    "$stage/neovim/bin/nvim" --version >/dev/null
+    rm -rf "$tools/neovim"
+    mv "$stage/neovim" "$tools/neovim"
+    rm -rf "$stage"
+    trap - EXIT
+    ln -sfn "$tools/neovim/bin/nvim" "$bin/nvim"
+  fi
+
+  if [ ! -d "$NVM_DIR/.git" ]; then
+    git clone --quiet -c advice.detachedHead=false --depth 1 --branch v{{ .tools.nvm }} https://github.com/nvm-sh/nvm.git "$NVM_DIR"
+  elif [ "$(git -C "$NVM_DIR" describe --tags)" != v{{ .tools.nvm }} ]; then
+    git -C "$NVM_DIR" fetch --quiet --depth 1 origin tag v{{ .tools.nvm }}
+    git -C "$NVM_DIR" checkout --quiet v{{ .tools.nvm }}
+  fi
+  node=$NVM_DIR/versions/node/v{{ .tools.node }}
+  if [ ! -x "$node/bin/node" ]; then
+    bash -c '. "$NVM_DIR/nvm.sh" --no-use && nvm install {{ .tools.node }} && nvm alias default {{ .tools.node }}'
+  fi
+  ln -sfn "$node" {{ joinPath .chezmoi.destDir ".local/node" | quote }}
+
+  if [ ! -x "$CARGO_HOME/bin/cargo" ]; then
+    curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
+  fi
+
+  # The prebuilt CLI may need a newer glibc than Debian stable has.
+  if ! "$bin/tree-sitter" --version 2>/dev/null | grep -qwF 'tree-sitter {{ .tools.treeSitter }}'; then
+    "$CARGO_HOME/bin/cargo" install --locked --version {{ .tools.treeSitter }} --root "$tools/tree-sitter" tree-sitter-cli
+    ln -sfn "$tools/tree-sitter/bin/tree-sitter" "$bin/tree-sitter"
+  fi
+
+  if [ ! -d "$tools/fasd/.git" ]; then
+    git clone --quiet https://github.com/clvv/fasd.git "$tools/fasd"
+  fi
+  if [ "$(git -C "$tools/fasd" rev-parse HEAD)" != {{ .tools.fasd }} ]; then
+    git -C "$tools/fasd" fetch --quiet origin
+    git -C "$tools/fasd" checkout --quiet --detach {{ .tools.fasd }}
+  fi
+  ln -sfn "$tools/fasd/fasd" "$bin/fasd"
+
+  # Both files choose their editor by looking for nvim.
+  chezmoi apply --parent-dirs --error-on-conflict {{ joinPath .chezmoi.destDir ".zshenv" | quote }} {{ joinPath .chezmoi.destDir ".gitconfig" | quote }}
+}

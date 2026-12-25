@@ -17,6 +17,10 @@ HELP
 
 {{ template "setup/deploy.sh" . }}
 {{ template "setup/packages.sh.tmpl" . }}
+{{- $sharedHome := and (not .isPersonalDevice) (ne .chezmoi.destDir .chezmoi.homeDir) }}
+{{- if $sharedHome }}
+{{ template "setup/tools.sh.tmpl" . }}
+{{- end }}
 if [ "$#" -gt 1 ]; then
   usage >&2
   exit 2
@@ -28,6 +32,9 @@ case ${1:-build} in
 {{- if not .isPersonalDevice }}
     if [ "${1:-build}" = install ]; then
       install_terminal_tools
+{{- if $sharedHome }}
+      install_shared_home_tools
+{{- end }}
     fi
 {{- end }}
     exec /bin/zsh -f -s -- "${1:-build}" <<'ZSH'

@@ -5,7 +5,7 @@
 set -eu
 umask 077
 dest={{ $dest | quote }}
-mkdir -p "$dest/tmp" "$dest/.cache" "$dest/.state/zsh" "$dest/.state/bash" \
+mkdir -p "$dest/tmp" "$dest/.cache/fasd" "$dest/.state/zsh" "$dest/.state/bash" \
   "$dest/.state/vim" "$dest/.state/codex/sqlite" "$dest/.state/backups"
 
 # Replace a file only when its content differs, and keep the old copy.
