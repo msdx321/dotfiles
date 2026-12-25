@@ -78,3 +78,8 @@ rex.action {
     rex.client.queue("session.select", { session_id = view.session_id, window_id = view.active_window_id })
   end,
 }
+
+-- Personal servers from .chezmoidata/rex.yaml, reached through the aliases in ~/.ssh/config.
+for _, label in ipairs { "pi5-1", "pi5-2", "thor", "malizia", "tock" } do
+  rex.host { label = label, endpoint = "ssh://" .. label .. "-mpi" }
+end
