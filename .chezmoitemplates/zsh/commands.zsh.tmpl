@@ -28,10 +28,6 @@ if (( $+commands[nvim] )); then
   alias vim="nvim"
 fi
 
-if (( $+commands[helix] )); then
-  alias hx="helix"
-fi
-
 if (( $+commands[lazygit] )); then
   git() {
     if [[ $# -eq 0 ]]; then

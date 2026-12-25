@@ -58,9 +58,6 @@ Library/
 {{- end }}
 
 {{- /* Apply app settings only where the corresponding program is available. */}}
-{{- if not (or (lookPath "hx") (lookPath "helix")) }}
-.config/helix
-{{- end }}
 {{- if or .isDarwin (not (lookPath "lazygit")) }}
 .config/lazygit
 {{- end }}

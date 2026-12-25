@@ -8,7 +8,7 @@ deploy() {
       .zshenv|.zprofile|.zshrc|.zimrc|.tmux.conf|.vimrc|.config/starship.toml|\
       .gitconfig|.gitignore_global|.config/git/allowed_signers|\
       .local/bin/git-ssh-sign|.local/bin/terminal-setup|\
-      .config/nvim/*|.config/helix/*|.config/lazygit/*|\
+      .config/nvim/*|.config/lazygit/*|\
       .config/ghostty/*|.config/alacritty/*|\
       'Library/Application Support/lazygit/'*|'Library/Application Support/com.mitchellh.ghostty/'*)
         set -- "$@" "$HOME/$file" ;;
