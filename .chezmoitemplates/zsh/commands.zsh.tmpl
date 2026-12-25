@@ -16,6 +16,16 @@ agent-refresh() {
   sock=$("$HOME/.local/bin/git-ssh-sign" --print-socket) || return
   export SSH_AUTH_SOCK=$sock
 }
+{{ if .isDarwin }}
+# Load the Git signing key into the macOS login agent on first local use.
+if [[ -z ${SSH_CONNECTION-}${SSH_CLIENT-}${SSH_TTY-}${CODEX_SANDBOX-} &&
+      ${SSH_AUTH_SOCK-} == (|/private)/(tmp|var/run)/com.apple.launchd.*/Listeners &&
+      -S $SSH_AUTH_SOCK ]]; then
+  if ! /usr/bin/ssh-add -T "$HOME/.ssh/id_ed25519.pub" >/dev/null 2>&1; then
+    /usr/bin/ssh-add -q "$HOME/.ssh/id_ed25519"
+  fi
+fi
+{{- end }}
 
 # ----------------------------------
 # Command shortcuts and wrappers
