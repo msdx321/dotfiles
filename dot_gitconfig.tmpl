@@ -8,9 +8,9 @@
 {{- if lookPath "nvim" }}
 	editor = nvim
 {{- else }}
-  editor = vim
+	editor = vim
 {{- end }}
-  excludesfile = ~/.gitignore_global
+	excludesfile = ~/.gitignore_global
 {{- if and .isArch (not .hasDesktop) }}
 [credential]
 	helper = cache
@@ -29,6 +29,14 @@
 {{- end }}
 [push]
 	autoSetupRemote = true
+[fetch]
+	prune = true
+[rebase]
+	autoSquash = true
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	algorithm = histogram
 {{- if lookPath "gh" }}
 [credential "https://github.com"]
 	helper = 
