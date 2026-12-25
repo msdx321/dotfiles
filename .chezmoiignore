@@ -37,6 +37,9 @@
 !.config/git
 .config/git/*
 !.config/git/allowed_signers
+{{- if lookPath "nvim" }}
+!.config/nvim
+{{- end }}
 
 {{- else }}
 {{- /* Personal Unix machines. */}}

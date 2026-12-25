@@ -43,7 +43,6 @@ case ${1:-build} in
 ZSH
     ;;
   editor)
-{{- if .isPersonalDevice }}
     if ! command -v nvim >/dev/null; then
       echo 'Neovim is not installed. Skipping editor setup.' >&2
       exit 1
@@ -51,9 +50,6 @@ ZSH
     exec nvim -u NONE -i NONE --headless -l - <<'LUA'
 {{ template "setup/editor.lua" . -}}
 LUA
-{{- else }}
-    echo 'Skipping editor setup on non-personal devices.' >&2
-{{- end }}
     ;;
   -h|--help|help) usage ;;
   *) usage >&2; exit 2 ;;

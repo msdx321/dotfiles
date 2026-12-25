@@ -49,6 +49,7 @@ install_shared_home_tools() {
   rm -rf "$stage"
   trap - EXIT
 
-  # Both files choose their editor by looking for nvim.
-  chezmoi apply --parent-dirs --error-on-conflict {{ joinPath .chezmoi.destDir ".zshenv" | quote }} {{ joinPath .chezmoi.destDir ".gitconfig" | quote }}
+  # These depend on whether nvim is installed.
+  chezmoi apply --parent-dirs --error-on-conflict {{ joinPath .chezmoi.destDir ".zshenv" | quote }} {{ joinPath .chezmoi.destDir ".gitconfig" | quote }} {{ joinPath .chezmoi.destDir ".config/nvim" | quote }}
+  "$bin/terminal-setup" editor
 }

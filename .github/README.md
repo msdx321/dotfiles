@@ -48,7 +48,7 @@ Windows 直接使用 chezmoi，不部署此脚本。先用 winget 安装 chezmoi
 - `install` 需要 Zsh、Git 和 curl，按需下载 Zim 和 tmux 插件。新增 Zim 模块后再运行一次。
 - 精简配置的 `install` 优先用系统包管理器安装缺少的 Starship、eza、bat、fd、ripgrep、fzf 和 zoxide。无法免密安装、缺包或 fzf 不支持 `--zsh` 时，会将对应工具装到 `~/.local/bin`。macOS 上若无法通过 Homebrew 安装 eza，需要用 Cargo 编译。
 - `build` 只离线重建 Zim 和工具缓存。升级 fzf、zoxide 或 Starship 后可单独运行。
-- `editor` 仅用于已装 Neovim 的个人设备。先检查 `lazy-lock.json`，插件版本一致时直接返回。
+- `editor` 用于已装 Neovim 的 macOS 和 Linux 设备。先检查 `lazy-lock.json`，插件版本一致时直接返回。
 
 设备身份和桌面标志在初始化时写入本机配置。需要调整时，用 `chezmoi edit-config` 修改 `[data]` 下的 `isPersonalDevice` 或 `hasDesktop`，然后重新部署 `terminal-setup` 并预览差异。
 
@@ -68,4 +68,4 @@ terminal-setup install
 
 之后用 `chezmoi update` 更新。apply 时会让家目录里的 `.profile`、`.bashrc`、`.bash_profile`、`.zshenv` 和 `.tmux.conf` 指向本机目录，内容不同的旧文件备份到 `$root/.state/backups`。
 
-`install` 还会把 Neovim、nvm 和 Node、Rust、tree-sitter、fasd 装到 `$root/.local`。所有命令都在 `.local/bin`，需要附属文件的工具本体放在 `.local/tools`。编译 tree-sitter 需要 C 编译器。升级时修改 `.chezmoidata/tools.yaml`，更新后再运行 `terminal-setup install`。Rust 用 `rustup update` 升级。
+`install` 还会把 Neovim、nvm 和 Node、Rust、tree-sitter、fasd 装到 `$root/.local`。所有命令都在 `.local/bin`，需要附属文件的工具本体放在 `.local/tools`。编译 tree-sitter 需要 C 编译器。升级时修改 `.chezmoidata/tools.yaml`，更新后再运行 `terminal-setup install`。Rust 用 `rustup update` 升级。最后会应用 Neovim 配置，并按 `lazy-lock.json` 安装插件。
