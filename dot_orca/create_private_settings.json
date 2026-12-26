@@ -1,0 +1,13 @@
+{
+  "appearance.language": "zh",
+  "sidebar.showAutomations": false,
+  "terminal.fontFamily": "MesloLGS Nerd Font Mono",
+  "terminal.separateLightTheme": false,
+  "terminal.inactivePaneOpacity": 0.85,
+  "terminal.paddingX": 12,
+  "terminal.paddingY": 8,
+  "terminal.hideMouseWhileTyping": true,
+  "tab.autoName": true,
+  "agents.defaultAgent": "codex",
+  "agents.openAs": "chat"
+}

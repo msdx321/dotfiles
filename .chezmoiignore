@@ -10,6 +10,8 @@
 !.codex
 .codex/*
 !.codex/keybindings.json
+!.orca
+!.orca/settings.json
 !AppData
 !AppData/**
 !Documents
@@ -45,6 +47,9 @@
 {{- /* Personal Unix machines. */}}
 Documents/
 AppData/
+{{- if not (or .isDarwin (and .isLinux .hasDesktop)) }}
+.orca
+{{- end }}
 {{- if not .isDarwin }}
 Library/
 .zprofile
